@@ -134,8 +134,11 @@ def build() -> dict:
                 " business_segment, order_count, revenue from wh.dim_sellers")
     con.execute("create table funnel_by_origin as select * from wh.mart_funnel_by_origin")
     con.execute("create index metric_values_lookup on metric_values (metric, grain, dimension)")
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import serving_tables
+    tables = serving_tables.build_all(con)
     info = {"built_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()), "metric_values": len(values),
-            "metrics": len(defs), "seconds": round(time.time() - started, 1)}
+            "metrics": len(defs), "seconds": round(time.time() - started, 1), **tables}
     con.execute("create table build_info as select * from (values (?, ?, ?)) t(built_at, metric_values, metrics)",
                 [info["built_at"], info["metric_values"], info["metrics"]])
     con.execute("detach wh")

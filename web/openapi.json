@@ -1,0 +1,5512 @@
+{
+  "components": {
+    "schemas": {
+      "Alert": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          },
+          "link": {
+            "title": "Link",
+            "type": "string"
+          },
+          "severity": {
+            "title": "Severity",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "severity",
+          "title",
+          "detail",
+          "link"
+        ],
+        "title": "Alert",
+        "type": "object"
+      },
+      "Breakdown": {
+        "properties": {
+          "aov": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Aov"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "orders": {
+            "title": "Orders",
+            "type": "integer"
+          },
+          "revenue": {
+            "title": "Revenue",
+            "type": "number"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "group",
+          "revenue",
+          "orders",
+          "aov",
+          "share"
+        ],
+        "title": "Breakdown",
+        "type": "object"
+      },
+      "Category": {
+        "properties": {
+          "avg_price": {
+            "title": "Avg Price",
+            "type": "number"
+          },
+          "avg_review": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Review"
+          },
+          "category": {
+            "title": "Category",
+            "type": "string"
+          },
+          "freight_share": {
+            "title": "Freight Share",
+            "type": "number"
+          },
+          "items": {
+            "title": "Items",
+            "type": "integer"
+          },
+          "late_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Rate"
+          },
+          "orders": {
+            "title": "Orders",
+            "type": "integer"
+          },
+          "revenue": {
+            "title": "Revenue",
+            "type": "number"
+          },
+          "sellers": {
+            "title": "Sellers",
+            "type": "integer"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "category",
+          "revenue",
+          "orders",
+          "items",
+          "sellers",
+          "avg_price",
+          "freight_share",
+          "avg_review",
+          "late_rate",
+          "share"
+        ],
+        "title": "Category",
+        "type": "object"
+      },
+      "CategoryDetail": {
+        "properties": {
+          "category": {
+            "$ref": "#/components/schemas/Category"
+          },
+          "states": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "States",
+            "type": "array"
+          },
+          "top_products": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Top Products",
+            "type": "array"
+          },
+          "top_sellers": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Top Sellers",
+            "type": "array"
+          },
+          "trend": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Trend",
+            "type": "array"
+          }
+        },
+        "required": [
+          "category",
+          "trend",
+          "top_products",
+          "top_sellers",
+          "states"
+        ],
+        "title": "CategoryDetail",
+        "type": "object"
+      },
+      "ChangedSeller": {
+        "properties": {
+          "current_state": {
+            "title": "Current State",
+            "type": "string"
+          },
+          "first_state": {
+            "title": "First State",
+            "type": "string"
+          },
+          "seller_id": {
+            "title": "Seller Id",
+            "type": "string"
+          },
+          "versions": {
+            "title": "Versions",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "seller_id",
+          "versions",
+          "current_state",
+          "first_state"
+        ],
+        "title": "ChangedSeller",
+        "type": "object"
+      },
+      "CohortCell": {
+        "properties": {
+          "cohort_month": {
+            "format": "date",
+            "title": "Cohort Month",
+            "type": "string"
+          },
+          "cohort_size": {
+            "title": "Cohort Size",
+            "type": "integer"
+          },
+          "customers": {
+            "title": "Customers",
+            "type": "integer"
+          },
+          "months_since_first_order": {
+            "title": "Months Since First Order",
+            "type": "integer"
+          },
+          "retention_rate": {
+            "title": "Retention Rate",
+            "type": "number"
+          }
+        },
+        "required": [
+          "cohort_month",
+          "months_since_first_order",
+          "cohort_size",
+          "customers",
+          "retention_rate"
+        ],
+        "title": "CohortCell",
+        "type": "object"
+      },
+      "Comparison": {
+        "properties": {
+          "a": {
+            "additionalProperties": true,
+            "title": "A",
+            "type": "object"
+          },
+          "b": {
+            "additionalProperties": true,
+            "title": "B",
+            "type": "object"
+          },
+          "by_category": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "By Category",
+            "type": "array"
+          }
+        },
+        "required": [
+          "a",
+          "b",
+          "by_category"
+        ],
+        "title": "Comparison",
+        "type": "object"
+      },
+      "CustomerDetail": {
+        "properties": {
+          "customer": {
+            "additionalProperties": true,
+            "title": "Customer",
+            "type": "object"
+          },
+          "orders": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Orders",
+            "type": "array"
+          }
+        },
+        "required": [
+          "customer",
+          "orders"
+        ],
+        "title": "CustomerDetail",
+        "type": "object"
+      },
+      "Forecast": {
+        "properties": {
+          "method": {
+            "additionalProperties": true,
+            "title": "Method",
+            "type": "object"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/ForecastPoint"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "method",
+          "points"
+        ],
+        "title": "Forecast",
+        "type": "object"
+      },
+      "ForecastPoint": {
+        "properties": {
+          "actual": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Actual"
+          },
+          "forecast": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Forecast"
+          },
+          "high": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "High"
+          },
+          "low": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Low"
+          },
+          "period": {
+            "title": "Period",
+            "type": "string"
+          }
+        },
+        "required": [
+          "period",
+          "actual",
+          "forecast",
+          "low",
+          "high"
+        ],
+        "title": "ForecastPoint",
+        "type": "object"
+      },
+      "FunnelRow": {
+        "properties": {
+          "activated_sellers": {
+            "title": "Activated Sellers",
+            "type": "integer"
+          },
+          "close_to_activation_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Close To Activation Rate"
+          },
+          "closed_deals": {
+            "title": "Closed Deals",
+            "type": "integer"
+          },
+          "lead_to_close_rate": {
+            "title": "Lead To Close Rate",
+            "type": "number"
+          },
+          "leads": {
+            "title": "Leads",
+            "type": "integer"
+          },
+          "median_days_to_close": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Days To Close"
+          },
+          "origin": {
+            "title": "Origin",
+            "type": "string"
+          },
+          "revenue_from_channel": {
+            "title": "Revenue From Channel",
+            "type": "number"
+          }
+        },
+        "required": [
+          "origin",
+          "leads",
+          "closed_deals",
+          "activated_sellers",
+          "lead_to_close_rate",
+          "close_to_activation_rate",
+          "median_days_to_close",
+          "revenue_from_channel"
+        ],
+        "title": "FunnelRow",
+        "type": "object"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "Health": {
+        "properties": {
+          "built_at": {
+            "description": "When the serving database was built (UTC).",
+            "title": "Built At",
+            "type": "string"
+          },
+          "metric_values": {
+            "title": "Metric Values",
+            "type": "integer"
+          },
+          "metrics": {
+            "title": "Metrics",
+            "type": "integer"
+          },
+          "status": {
+            "const": "ok",
+            "title": "Status",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "version",
+          "built_at",
+          "metrics",
+          "metric_values"
+        ],
+        "title": "Health",
+        "type": "object"
+      },
+      "Item": {
+        "properties": {
+          "category_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Category Name"
+          },
+          "freight_value": {
+            "title": "Freight Value",
+            "type": "number"
+          },
+          "is_shipped_late": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Shipped Late"
+          },
+          "item_price": {
+            "title": "Item Price",
+            "type": "number"
+          },
+          "order_item_number": {
+            "title": "Order Item Number",
+            "type": "integer"
+          },
+          "product_id": {
+            "title": "Product Id",
+            "type": "string"
+          },
+          "seller_id": {
+            "title": "Seller Id",
+            "type": "string"
+          },
+          "seller_state_at_sale": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seller State At Sale"
+          },
+          "shipping_limit_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Shipping Limit At"
+          }
+        },
+        "required": [
+          "order_item_number",
+          "product_id",
+          "category_name",
+          "seller_id",
+          "seller_state_at_sale",
+          "item_price",
+          "freight_value",
+          "shipping_limit_at",
+          "is_shipped_late"
+        ],
+        "title": "Item",
+        "type": "object"
+      },
+      "Kpi": {
+        "properties": {
+          "better": {
+            "description": "'up' when a higher value is better, 'down' when lower is better.",
+            "title": "Better",
+            "type": "string"
+          },
+          "change": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Relative change for amounts, difference in points for rates.",
+            "title": "Change"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "previous": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The same figure over the period of equal length just before.",
+            "title": "Previous"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "key",
+          "label",
+          "value",
+          "previous",
+          "change",
+          "unit",
+          "better"
+        ],
+        "title": "Kpi",
+        "type": "object"
+      },
+      "Kpis": {
+        "properties": {
+          "comparable": {
+            "description": "False when the previous period holds too few orders (under 10% of this one) for a fair comparison; changes are then left empty.",
+            "title": "Comparable",
+            "type": "boolean"
+          },
+          "end": {
+            "format": "date",
+            "title": "End",
+            "type": "string"
+          },
+          "kpis": {
+            "items": {
+              "$ref": "#/components/schemas/Kpi"
+            },
+            "title": "Kpis",
+            "type": "array"
+          },
+          "previous_end": {
+            "format": "date",
+            "title": "Previous End",
+            "type": "string"
+          },
+          "previous_start": {
+            "format": "date",
+            "title": "Previous Start",
+            "type": "string"
+          },
+          "start": {
+            "format": "date",
+            "title": "Start",
+            "type": "string"
+          }
+        },
+        "required": [
+          "start",
+          "end",
+          "previous_start",
+          "previous_end",
+          "comparable",
+          "kpis"
+        ],
+        "title": "Kpis",
+        "type": "object"
+      },
+      "LeadInput": {
+        "properties": {
+          "contact_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contact Date"
+          },
+          "landing_page_id": {
+            "maxLength": 40,
+            "title": "Landing Page Id",
+            "type": "string"
+          },
+          "origin": {
+            "maxLength": 40,
+            "title": "Origin",
+            "type": "string"
+          },
+          "weekday": {
+            "anyOf": [
+              {
+                "enum": [
+                  "Monday",
+                  "Tuesday",
+                  "Wednesday",
+                  "Thursday",
+                  "Friday",
+                  "Saturday",
+                  "Sunday"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekday"
+          }
+        },
+        "required": [
+          "origin",
+          "landing_page_id"
+        ],
+        "title": "LeadInput",
+        "type": "object"
+      },
+      "LeadOptions": {
+        "properties": {
+          "deciles": {
+            "description": "Test-period leads by model decile: how many, and how many signed.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Deciles",
+            "type": "array"
+          },
+          "landing_pages": {
+            "description": "The 20 busiest landing pages; any other page scores as 'other'.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Landing Pages",
+            "type": "array"
+          },
+          "model": {
+            "additionalProperties": true,
+            "title": "Model",
+            "type": "object"
+          },
+          "origins": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Origins",
+            "type": "array"
+          },
+          "weekdays": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Weekdays",
+            "type": "array"
+          }
+        },
+        "required": [
+          "origins",
+          "landing_pages",
+          "weekdays",
+          "model",
+          "deciles"
+        ],
+        "title": "LeadOptions",
+        "type": "object"
+      },
+      "LeadScore": {
+        "properties": {
+          "average_close_rate": {
+            "title": "Average Close Rate",
+            "type": "number"
+          },
+          "contributions": {
+            "description": "What pushed the score up or down.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Contributions",
+            "type": "array"
+          },
+          "decile": {
+            "description": "1 = the best tenth of leads in the test period.",
+            "title": "Decile",
+            "type": "integer"
+          },
+          "expected_close_rate": {
+            "description": "How often test-period leads in this decile actually signed.",
+            "title": "Expected Close Rate",
+            "type": "number"
+          },
+          "lift": {
+            "title": "Lift",
+            "type": "number"
+          },
+          "score": {
+            "description": "Model score (a rank, not a probability: the model uses balanced weights).",
+            "title": "Score",
+            "type": "number"
+          }
+        },
+        "required": [
+          "score",
+          "decile",
+          "expected_close_rate",
+          "average_close_rate",
+          "lift",
+          "contributions"
+        ],
+        "title": "LeadScore",
+        "type": "object"
+      },
+      "MetricDetail": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "dimensions": {
+            "additionalProperties": {
+              "items": {
+                "type": "string"
+              },
+              "type": "array"
+            },
+            "description": "Each allowed breakdown and its values.",
+            "title": "Dimensions",
+            "type": "object"
+          },
+          "grains": {
+            "items": {
+              "enum": [
+                "month",
+                "quarter",
+                "year"
+              ],
+              "type": "string"
+            },
+            "title": "Grains",
+            "type": "array"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "semantic_model": {
+            "title": "Semantic Model",
+            "type": "string"
+          },
+          "sql": {
+            "description": "The SQL the semantic layer generates for this metric by month.",
+            "title": "Sql",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "simple",
+              "ratio",
+              "cumulative",
+              "derived",
+              "conversion"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "description",
+          "type",
+          "semantic_model",
+          "sql",
+          "grains",
+          "dimensions"
+        ],
+        "title": "MetricDetail",
+        "type": "object"
+      },
+      "MetricSummary": {
+        "properties": {
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "semantic_model": {
+            "title": "Semantic Model",
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "simple",
+              "ratio",
+              "cumulative",
+              "derived",
+              "conversion"
+            ],
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "label",
+          "description",
+          "type",
+          "semantic_model"
+        ],
+        "title": "MetricSummary",
+        "type": "object"
+      },
+      "MetricValues": {
+        "properties": {
+          "dimension": {
+            "title": "Dimension",
+            "type": "string"
+          },
+          "grain": {
+            "enum": [
+              "month",
+              "quarter",
+              "year"
+            ],
+            "title": "Grain",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "metric": {
+            "title": "Metric",
+            "type": "string"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/Series"
+            },
+            "title": "Series",
+            "type": "array"
+          }
+        },
+        "required": [
+          "metric",
+          "label",
+          "grain",
+          "dimension",
+          "series"
+        ],
+        "title": "MetricValues",
+        "type": "object"
+      },
+      "NewReturning": {
+        "properties": {
+          "new_customers": {
+            "title": "New Customers",
+            "type": "integer"
+          },
+          "period": {
+            "format": "date",
+            "title": "Period",
+            "type": "string"
+          },
+          "returning_customers": {
+            "title": "Returning Customers",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "period",
+          "new_customers",
+          "returning_customers"
+        ],
+        "title": "NewReturning",
+        "type": "object"
+      },
+      "OrderDetail": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Item"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "order": {
+            "additionalProperties": true,
+            "title": "Order",
+            "type": "object"
+          },
+          "review": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review"
+          },
+          "timeline": {
+            "items": {
+              "$ref": "#/components/schemas/Step"
+            },
+            "title": "Timeline",
+            "type": "array"
+          }
+        },
+        "required": [
+          "order",
+          "timeline",
+          "items",
+          "review"
+        ],
+        "title": "OrderDetail",
+        "type": "object"
+      },
+      "OrderPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/OrderRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "limit",
+          "offset",
+          "items"
+        ],
+        "title": "OrderPage",
+        "type": "object"
+      },
+      "OrderRow": {
+        "properties": {
+          "customer_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer State"
+          },
+          "days_to_deliver": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days To Deliver"
+          },
+          "delivery_delta_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Delta Days"
+          },
+          "is_late": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Late"
+          },
+          "item_count": {
+            "title": "Item Count",
+            "type": "integer"
+          },
+          "main_payment_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Main Payment Type"
+          },
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          },
+          "order_status": {
+            "title": "Order Status",
+            "type": "string"
+          },
+          "order_value": {
+            "title": "Order Value",
+            "type": "number"
+          },
+          "purchased_at": {
+            "format": "date-time",
+            "title": "Purchased At",
+            "type": "string"
+          },
+          "review_score": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Score"
+          }
+        },
+        "required": [
+          "order_id",
+          "purchased_at",
+          "customer_state",
+          "order_status",
+          "item_count",
+          "order_value",
+          "main_payment_type",
+          "days_to_deliver",
+          "delivery_delta_days",
+          "is_late",
+          "review_score"
+        ],
+        "title": "OrderRow",
+        "type": "object"
+      },
+      "Page": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChangedSeller"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "limit",
+          "offset",
+          "items"
+        ],
+        "title": "Page",
+        "type": "object"
+      },
+      "Point": {
+        "properties": {
+          "period": {
+            "format": "date",
+            "title": "Period",
+            "type": "string"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Value"
+          }
+        },
+        "required": [
+          "period",
+          "value"
+        ],
+        "title": "Point",
+        "type": "object"
+      },
+      "Problem": {
+        "properties": {
+          "detail": {
+            "title": "Detail",
+            "type": "string"
+          }
+        },
+        "required": [
+          "detail"
+        ],
+        "title": "Problem",
+        "type": "object"
+      },
+      "PromiseBucket": {
+        "properties": {
+          "avg_review": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Review"
+          },
+          "delta_days": {
+            "title": "Delta Days",
+            "type": "integer"
+          },
+          "orders": {
+            "title": "Orders",
+            "type": "integer"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "delta_days",
+          "orders",
+          "share",
+          "avg_review"
+        ],
+        "title": "PromiseBucket",
+        "type": "object"
+      },
+      "ReviewPage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "limit",
+          "offset",
+          "items"
+        ],
+        "title": "ReviewPage",
+        "type": "object"
+      },
+      "ReviewRow": {
+        "properties": {
+          "comment_message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment Message"
+          },
+          "comment_title": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Comment Title"
+          },
+          "customer_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer State"
+          },
+          "delivery_delta_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Delivery Delta Days"
+          },
+          "is_late": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Late"
+          },
+          "order_id": {
+            "title": "Order Id",
+            "type": "string"
+          },
+          "review_created_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Review Created Date"
+          },
+          "review_id": {
+            "title": "Review Id",
+            "type": "string"
+          },
+          "review_score": {
+            "title": "Review Score",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "review_id",
+          "order_id",
+          "review_score",
+          "comment_title",
+          "comment_message",
+          "review_created_date",
+          "customer_state",
+          "is_late",
+          "delivery_delta_days"
+        ],
+        "title": "ReviewRow",
+        "type": "object"
+      },
+      "Route": {
+        "properties": {
+          "avg_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Days"
+          },
+          "customer_state": {
+            "title": "Customer State",
+            "type": "string"
+          },
+          "late_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Rate"
+          },
+          "orders": {
+            "title": "Orders",
+            "type": "integer"
+          },
+          "seller_state": {
+            "title": "Seller State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seller_state",
+          "customer_state",
+          "orders",
+          "avg_days",
+          "late_rate"
+        ],
+        "title": "Route",
+        "type": "object"
+      },
+      "SalesPoint": {
+        "properties": {
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "orders": {
+            "title": "Orders",
+            "type": "integer"
+          },
+          "period": {
+            "format": "date",
+            "title": "Period",
+            "type": "string"
+          },
+          "revenue": {
+            "title": "Revenue",
+            "type": "number"
+          }
+        },
+        "required": [
+          "period",
+          "group",
+          "revenue",
+          "orders"
+        ],
+        "title": "SalesPoint",
+        "type": "object"
+      },
+      "ScorePage": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ScoreRow"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "limit": {
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "title": "Offset",
+            "type": "integer"
+          },
+          "standards": {
+            "additionalProperties": {
+              "type": "number"
+            },
+            "title": "Standards",
+            "type": "object"
+          },
+          "standings": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Standings",
+            "type": "object"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "limit",
+          "offset",
+          "standings",
+          "standards",
+          "items"
+        ],
+        "title": "ScorePage",
+        "type": "object"
+      },
+      "ScoreRow": {
+        "properties": {
+          "avg_review_score": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Review Score"
+          },
+          "cancellation_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancellation Rate"
+          },
+          "late_delivery_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Delivery Rate"
+          },
+          "late_shipment_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Shipment Rate"
+          },
+          "negative_review_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Negative Review Rate"
+          },
+          "orders": {
+            "title": "Orders",
+            "type": "integer"
+          },
+          "revenue": {
+            "title": "Revenue",
+            "type": "number"
+          },
+          "seller_city": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seller City"
+          },
+          "seller_id": {
+            "title": "Seller Id",
+            "type": "string"
+          },
+          "seller_state": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seller State"
+          },
+          "standing": {
+            "title": "Standing",
+            "type": "string"
+          }
+        },
+        "required": [
+          "seller_id",
+          "seller_city",
+          "seller_state",
+          "standing",
+          "orders",
+          "revenue",
+          "late_shipment_rate",
+          "late_delivery_rate",
+          "negative_review_rate",
+          "cancellation_rate",
+          "avg_review_score"
+        ],
+        "title": "ScoreRow",
+        "type": "object"
+      },
+      "Segment": {
+        "properties": {
+          "action": {
+            "title": "Action",
+            "type": "string"
+          },
+          "avg_order_value": {
+            "title": "Avg Order Value",
+            "type": "number"
+          },
+          "avg_recency_days": {
+            "title": "Avg Recency Days",
+            "type": "number"
+          },
+          "customers": {
+            "title": "Customers",
+            "type": "integer"
+          },
+          "revenue": {
+            "title": "Revenue",
+            "type": "number"
+          },
+          "segment": {
+            "title": "Segment",
+            "type": "string"
+          },
+          "share": {
+            "title": "Share",
+            "type": "number"
+          }
+        },
+        "required": [
+          "segment",
+          "customers",
+          "share",
+          "revenue",
+          "avg_recency_days",
+          "avg_order_value",
+          "action"
+        ],
+        "title": "Segment",
+        "type": "object"
+      },
+      "Series": {
+        "properties": {
+          "dimension_value": {
+            "description": "Empty when the metric is not broken down.",
+            "title": "Dimension Value",
+            "type": "string"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/Point"
+            },
+            "title": "Points",
+            "type": "array"
+          }
+        },
+        "required": [
+          "dimension_value",
+          "points"
+        ],
+        "title": "Series",
+        "type": "object"
+      },
+      "Stage": {
+        "properties": {
+          "approve": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approve"
+          },
+          "period": {
+            "title": "Period",
+            "type": "string"
+          },
+          "seller_handling": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seller Handling"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Total"
+          },
+          "transit": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Transit"
+          }
+        },
+        "required": [
+          "period",
+          "approve",
+          "seller_handling",
+          "transit",
+          "total"
+        ],
+        "title": "Stage",
+        "type": "object"
+      },
+      "StateRow": {
+        "properties": {
+          "avg_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Days"
+          },
+          "avg_promise_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Promise Days"
+          },
+          "avg_review": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Review"
+          },
+          "freight_share": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Freight Share"
+          },
+          "late_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Rate"
+          },
+          "median_days": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Median Days"
+          },
+          "orders": {
+            "title": "Orders",
+            "type": "integer"
+          },
+          "state": {
+            "title": "State",
+            "type": "string"
+          }
+        },
+        "required": [
+          "state",
+          "orders",
+          "avg_days",
+          "median_days",
+          "late_rate",
+          "avg_review",
+          "freight_share",
+          "avg_promise_days"
+        ],
+        "title": "StateRow",
+        "type": "object"
+      },
+      "Step": {
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "days_from_purchase": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Days From Purchase"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          }
+        },
+        "required": [
+          "step",
+          "at",
+          "days_from_purchase"
+        ],
+        "title": "Step",
+        "type": "object"
+      },
+      "Summary": {
+        "properties": {
+          "avg_score": {
+            "title": "Avg Score",
+            "type": "number"
+          },
+          "by_delay": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "By Delay",
+            "type": "array"
+          },
+          "distribution": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Distribution",
+            "type": "array"
+          },
+          "monthly": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Monthly",
+            "type": "array"
+          },
+          "reviews": {
+            "title": "Reviews",
+            "type": "integer"
+          },
+          "with_comment": {
+            "title": "With Comment",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "reviews",
+          "with_comment",
+          "avg_score",
+          "distribution",
+          "by_delay",
+          "monthly"
+        ],
+        "title": "Summary",
+        "type": "object"
+      },
+      "TestSummary": {
+        "properties": {
+          "by_kind": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Kind",
+            "type": "object"
+          },
+          "by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "By Status",
+            "type": "object"
+          },
+          "tests": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Tests",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "total",
+          "by_status",
+          "by_kind",
+          "tests"
+        ],
+        "title": "TestSummary",
+        "type": "object"
+      },
+      "TrendPoint": {
+        "properties": {
+          "avg_review": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avg Review"
+          },
+          "late_rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Late Rate"
+          },
+          "orders": {
+            "title": "Orders",
+            "type": "integer"
+          },
+          "period": {
+            "format": "date",
+            "title": "Period",
+            "type": "string"
+          },
+          "revenue": {
+            "title": "Revenue",
+            "type": "number"
+          }
+        },
+        "required": [
+          "period",
+          "revenue",
+          "orders",
+          "late_rate",
+          "avg_review"
+        ],
+        "title": "TrendPoint",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      },
+      "WhatIf": {
+        "properties": {
+          "baseline_avg_review": {
+            "title": "Baseline Avg Review",
+            "type": "number"
+          },
+          "baseline_late_rate": {
+            "title": "Baseline Late Rate",
+            "type": "number"
+          },
+          "baseline_negative_share": {
+            "title": "Baseline Negative Share",
+            "type": "number"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "scenario_avg_review": {
+            "title": "Scenario Avg Review",
+            "type": "number"
+          },
+          "scenario_late_rate": {
+            "title": "Scenario Late Rate",
+            "type": "number"
+          },
+          "scenario_negative_share": {
+            "title": "Scenario Negative Share",
+            "type": "number"
+          },
+          "shift_days": {
+            "title": "Shift Days",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "shift_days",
+          "baseline_avg_review",
+          "scenario_avg_review",
+          "baseline_late_rate",
+          "scenario_late_rate",
+          "baseline_negative_share",
+          "scenario_negative_share",
+          "note"
+        ],
+        "title": "WhatIf",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "description": "Operational and analytical API over the Olist marketplace data: orders, customers, products, sellers, delivery, reviews, the acquisition funnel with a live lead-scoring model, forecasts, and metrics defined once in the dbt semantic layer. List endpoints take the global filters start, end, state, category and payment_type. Source: github.com/AshokReddy010/olist-analytics-engineering",
+    "title": "Olist Marketplace Intelligence API",
+    "version": "3.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/catalog/lineage": {
+      "get": {
+        "operationId": "lineage_api_catalog_lineage_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Lineage Api Catalog Lineage Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Lineage",
+        "tags": [
+          "quality"
+        ]
+      }
+    },
+    "/api/catalog/models": {
+      "get": {
+        "operationId": "models_api_catalog_models_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Models Api Catalog Models Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Models",
+        "tags": [
+          "quality"
+        ]
+      }
+    },
+    "/api/categories": {
+      "get": {
+        "operationId": "categories_api_categories_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "revenue",
+              "enum": [
+                "revenue",
+                "orders",
+                "review",
+                "late",
+                "freight",
+                "price"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "title": "Order",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_orders",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "minimum": 0,
+              "title": "Min Orders",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "First purchase date (inclusive).",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "default": "2017-01-01",
+              "description": "First purchase date (inclusive).",
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last purchase date (inclusive).",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "default": "2018-08-31",
+              "description": "Last purchase date (inclusive).",
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer state, e.g. SP.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Customer state, e.g. SP.",
+              "title": "State"
+            }
+          },
+          {
+            "description": "Product category (English name).",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Product category (English name).",
+              "title": "Category"
+            }
+          },
+          {
+            "description": "Main payment type, e.g. credit_card.",
+            "in": "query",
+            "name": "payment_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Main payment type, e.g. credit_card.",
+              "title": "Payment Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Category"
+                  },
+                  "title": "Response Categories Api Categories Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Categories",
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/categories/{name}": {
+      "get": {
+        "operationId": "category_api_categories__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "maxLength": 80,
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "description": "First purchase date (inclusive).",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "default": "2017-01-01",
+              "description": "First purchase date (inclusive).",
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last purchase date (inclusive).",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "default": "2018-08-31",
+              "description": "Last purchase date (inclusive).",
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer state, e.g. SP.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Customer state, e.g. SP.",
+              "title": "State"
+            }
+          },
+          {
+            "description": "Product category (English name).",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Product category (English name).",
+              "title": "Category"
+            }
+          },
+          {
+            "description": "Main payment type, e.g. credit_card.",
+            "in": "query",
+            "name": "payment_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Main payment type, e.g. credit_card.",
+              "title": "Payment Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CategoryDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Unknown"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Category",
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/customers/cohorts": {
+      "get": {
+        "operationId": "cohorts_api_customers_cohorts_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/CohortCell"
+                  },
+                  "title": "Response Cohorts Api Customers Cohorts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Cohorts",
+        "tags": [
+          "customers"
+        ]
+      }
+    },
+    "/api/customers/new-vs-returning": {
+      "get": {
+        "operationId": "new_vs_returning_api_customers_new_vs_returning_get",
+        "parameters": [
+          {
+            "description": "First purchase date (inclusive).",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "default": "2017-01-01",
+              "description": "First purchase date (inclusive).",
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last purchase date (inclusive).",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "default": "2018-08-31",
+              "description": "Last purchase date (inclusive).",
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer state, e.g. SP.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Customer state, e.g. SP.",
+              "title": "State"
+            }
+          },
+          {
+            "description": "Product category (English name).",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Product category (English name).",
+              "title": "Category"
+            }
+          },
+          {
+            "description": "Main payment type, e.g. credit_card.",
+            "in": "query",
+            "name": "payment_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Main payment type, e.g. credit_card.",
+              "title": "Payment Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/NewReturning"
+                  },
+                  "title": "Response New Vs Returning Api Customers New Vs Returning Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "New Vs Returning",
+        "tags": [
+          "customers"
+        ]
+      }
+    },
+    "/api/customers/segments": {
+      "get": {
+        "operationId": "segments_api_customers_segments_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Segment"
+                  },
+                  "title": "Response Segments Api Customers Segments Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Segments",
+        "tags": [
+          "customers"
+        ]
+      }
+    },
+    "/api/customers/{customer_id}": {
+      "get": {
+        "operationId": "customer_api_customers__customer_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "customer_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Customer Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Unknown customer"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Customer",
+        "tags": [
+          "customers"
+        ]
+      }
+    },
+    "/api/delivery/promise": {
+      "get": {
+        "description": "Days between the promised date and the delivery (negative = early), capped at \u00b130.",
+        "operationId": "promise_api_delivery_promise_get",
+        "parameters": [
+          {
+            "description": "First purchase date (inclusive).",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "default": "2017-01-01",
+              "description": "First purchase date (inclusive).",
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last purchase date (inclusive).",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "default": "2018-08-31",
+              "description": "Last purchase date (inclusive).",
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer state, e.g. SP.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Customer state, e.g. SP.",
+              "title": "State"
+            }
+          },
+          {
+            "description": "Product category (English name).",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Product category (English name).",
+              "title": "Category"
+            }
+          },
+          {
+            "description": "Main payment type, e.g. credit_card.",
+            "in": "query",
+            "name": "payment_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Main payment type, e.g. credit_card.",
+              "title": "Payment Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/PromiseBucket"
+                  },
+                  "title": "Response Promise Api Delivery Promise Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Promise",
+        "tags": [
+          "delivery"
+        ]
+      }
+    },
+    "/api/delivery/routes": {
+      "get": {
+        "operationId": "routes_api_delivery_routes_get",
+        "parameters": [
+          {
+            "description": "Leave out routes with fewer delivered orders.",
+            "in": "query",
+            "name": "min_orders",
+            "required": false,
+            "schema": {
+              "default": 30,
+              "description": "Leave out routes with fewer delivered orders.",
+              "minimum": 1,
+              "title": "Min Orders",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "First purchase date (inclusive).",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "default": "2017-01-01",
+              "description": "First purchase date (inclusive).",
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last purchase date (inclusive).",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "default": "2018-08-31",
+              "description": "Last purchase date (inclusive).",
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer state, e.g. SP.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Customer state, e.g. SP.",
+              "title": "State"
+            }
+          },
+          {
+            "description": "Product category (English name).",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Product category (English name).",
+              "title": "Category"
+            }
+          },
+          {
+            "description": "Main payment type, e.g. credit_card.",
+            "in": "query",
+            "name": "payment_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Main payment type, e.g. credit_card.",
+              "title": "Payment Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Route"
+                  },
+                  "title": "Response Routes Api Delivery Routes Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Routes",
+        "tags": [
+          "delivery"
+        ]
+      }
+    },
+    "/api/delivery/stages": {
+      "get": {
+        "operationId": "stages_api_delivery_stages_get",
+        "parameters": [
+          {
+            "description": "First purchase date (inclusive).",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "default": "2017-01-01",
+              "description": "First purchase date (inclusive).",
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last purchase date (inclusive).",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "default": "2018-08-31",
+              "description": "Last purchase date (inclusive).",
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer state, e.g. SP.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Customer state, e.g. SP.",
+              "title": "State"
+            }
+          },
+          {
+            "description": "Product category (English name).",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Product category (English name).",
+              "title": "Category"
+            }
+          },
+          {
+            "description": "Main payment type, e.g. credit_card.",
+            "in": "query",
+            "name": "payment_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Main payment type, e.g. credit_card.",
+              "title": "Payment Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Stage"
+                  },
+                  "title": "Response Stages Api Delivery Stages Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Stages",
+        "tags": [
+          "delivery"
+        ]
+      }
+    },
+    "/api/delivery/states": {
+      "get": {
+        "operationId": "states_api_delivery_states_get",
+        "parameters": [
+          {
+            "description": "First purchase date (inclusive).",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "default": "2017-01-01",
+              "description": "First purchase date (inclusive).",
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last purchase date (inclusive).",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "default": "2018-08-31",
+              "description": "Last purchase date (inclusive).",
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer state, e.g. SP.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Customer state, e.g. SP.",
+              "title": "State"
+            }
+          },
+          {
+            "description": "Product category (English name).",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Product category (English name).",
+              "title": "Category"
+            }
+          },
+          {
+            "description": "Main payment type, e.g. credit_card.",
+            "in": "query",
+            "name": "payment_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Main payment type, e.g. credit_card.",
+              "title": "Payment Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/StateRow"
+                  },
+                  "title": "Response States Api Delivery States Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "States",
+        "tags": [
+          "delivery"
+        ]
+      }
+    },
+    "/api/forecast/revenue": {
+      "get": {
+        "operationId": "revenue_forecast_api_forecast_revenue_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Forecast"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Revenue Forecast",
+        "tags": [
+          "forecast"
+        ]
+      }
+    },
+    "/api/funnel": {
+      "get": {
+        "operationId": "funnel_api_funnel_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/FunnelRow"
+                  },
+                  "title": "Response Funnel Api Funnel Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Funnel",
+        "tags": [
+          "funnel"
+        ]
+      }
+    },
+    "/api/funnel/segments": {
+      "get": {
+        "operationId": "segments_api_funnel_segments_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "by",
+            "required": false,
+            "schema": {
+              "default": "business_segment",
+              "enum": [
+                "business_segment",
+                "lead_type",
+                "business_type"
+              ],
+              "title": "By",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Segments Api Funnel Segments Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Segments",
+        "tags": [
+          "funnel"
+        ]
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "service"
+        ]
+      }
+    },
+    "/api/lead-score": {
+      "post": {
+        "operationId": "score_api_lead_score_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LeadInput"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadScore"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Score",
+        "tags": [
+          "funnel"
+        ]
+      }
+    },
+    "/api/lead-score/options": {
+      "get": {
+        "operationId": "options_api_lead_score_options_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LeadOptions"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Options",
+        "tags": [
+          "funnel"
+        ]
+      }
+    },
+    "/api/metrics": {
+      "get": {
+        "operationId": "list_metrics_api_metrics_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MetricSummary"
+                  },
+                  "title": "Response List Metrics Api Metrics Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "List Metrics",
+        "tags": [
+          "metrics",
+          "metrics"
+        ]
+      }
+    },
+    "/api/metrics/{name}": {
+      "get": {
+        "operationId": "metric_detail_api_metrics__name__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Metric Detail",
+        "tags": [
+          "metrics",
+          "metrics"
+        ]
+      }
+    },
+    "/api/metrics/{name}/values": {
+      "get": {
+        "operationId": "metric_values_api_metrics__name__values_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "name",
+            "required": true,
+            "schema": {
+              "title": "Name",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "grain",
+            "required": false,
+            "schema": {
+              "default": "month",
+              "enum": [
+                "month",
+                "quarter",
+                "year"
+              ],
+              "title": "Grain",
+              "type": "string"
+            }
+          },
+          {
+            "description": "A breakdown from /api/metrics/{name}, or empty for the total.",
+            "in": "query",
+            "name": "dimension",
+            "required": false,
+            "schema": {
+              "default": "",
+              "description": "A breakdown from /api/metrics/{name}, or empty for the total.",
+              "title": "Dimension",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Comma-separated dimension values to keep (default: the top 8).",
+            "in": "query",
+            "name": "values",
+            "required": false,
+            "schema": {
+              "default": "",
+              "description": "Comma-separated dimension values to keep (default: the top 8).",
+              "title": "Values",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Start"
+            }
+          },
+          {
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "End"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetricValues"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Metric Values",
+        "tags": [
+          "metrics",
+          "metrics"
+        ]
+      }
+    },
+    "/api/orders": {
+      "get": {
+        "operationId": "search_orders_api_orders_get",
+        "parameters": [
+          {
+            "description": "Start of an order id.",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "description": "Start of an order id.",
+              "maxLength": 32,
+              "pattern": "^[0-9a-f]*$",
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 20,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "late_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Late Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "min_value",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Min Value"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_value",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 0,
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Max Value"
+            }
+          },
+          {
+            "in": "query",
+            "name": "review",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 5,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Review"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "purchased",
+              "enum": [
+                "purchased",
+                "value",
+                "delivery",
+                "delay",
+                "review"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "title": "Order",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 100000,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "First purchase date (inclusive).",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "default": "2017-01-01",
+              "description": "First purchase date (inclusive).",
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last purchase date (inclusive).",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "default": "2018-08-31",
+              "description": "Last purchase date (inclusive).",
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer state, e.g. SP.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Customer state, e.g. SP.",
+              "title": "State"
+            }
+          },
+          {
+            "description": "Product category (English name).",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Product category (English name).",
+              "title": "Category"
+            }
+          },
+          {
+            "description": "Main payment type, e.g. credit_card.",
+            "in": "query",
+            "name": "payment_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Main payment type, e.g. credit_card.",
+              "title": "Payment Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search Orders",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/api/orders/{order_id}": {
+      "get": {
+        "operationId": "order_detail_api_orders__order_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "order_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Order Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrderDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Unknown order"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Order Detail",
+        "tags": [
+          "orders"
+        ]
+      }
+    },
+    "/api/overview/alerts": {
+      "get": {
+        "description": "Things a marketplace operator would want flagged, each computed from the filtered data.",
+        "operationId": "alerts_api_overview_alerts_get",
+        "parameters": [
+          {
+            "description": "First purchase date (inclusive).",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "default": "2017-01-01",
+              "description": "First purchase date (inclusive).",
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last purchase date (inclusive).",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "default": "2018-08-31",
+              "description": "Last purchase date (inclusive).",
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer state, e.g. SP.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Customer state, e.g. SP.",
+              "title": "State"
+            }
+          },
+          {
+            "description": "Product category (English name).",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Product category (English name).",
+              "title": "Category"
+            }
+          },
+          {
+            "description": "Main payment type, e.g. credit_card.",
+            "in": "query",
+            "name": "payment_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Main payment type, e.g. credit_card.",
+              "title": "Payment Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Alert"
+                  },
+                  "title": "Response Alerts Api Overview Alerts Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Alerts",
+        "tags": [
+          "overview"
+        ]
+      }
+    },
+    "/api/overview/kpis": {
+      "get": {
+        "operationId": "kpis_api_overview_kpis_get",
+        "parameters": [
+          {
+            "description": "First purchase date (inclusive).",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "default": "2017-01-01",
+              "description": "First purchase date (inclusive).",
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last purchase date (inclusive).",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "default": "2018-08-31",
+              "description": "Last purchase date (inclusive).",
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer state, e.g. SP.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Customer state, e.g. SP.",
+              "title": "State"
+            }
+          },
+          {
+            "description": "Product category (English name).",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Product category (English name).",
+              "title": "Category"
+            }
+          },
+          {
+            "description": "Main payment type, e.g. credit_card.",
+            "in": "query",
+            "name": "payment_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Main payment type, e.g. credit_card.",
+              "title": "Payment Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Kpis"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Kpis",
+        "tags": [
+          "overview"
+        ]
+      }
+    },
+    "/api/overview/trend": {
+      "get": {
+        "operationId": "trend_api_overview_trend_get",
+        "parameters": [
+          {
+            "description": "First purchase date (inclusive).",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "default": "2017-01-01",
+              "description": "First purchase date (inclusive).",
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last purchase date (inclusive).",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "default": "2018-08-31",
+              "description": "Last purchase date (inclusive).",
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer state, e.g. SP.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Customer state, e.g. SP.",
+              "title": "State"
+            }
+          },
+          {
+            "description": "Product category (English name).",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Product category (English name).",
+              "title": "Category"
+            }
+          },
+          {
+            "description": "Main payment type, e.g. credit_card.",
+            "in": "query",
+            "name": "payment_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Main payment type, e.g. credit_card.",
+              "title": "Payment Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/TrendPoint"
+                  },
+                  "title": "Response Trend Api Overview Trend Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Trend",
+        "tags": [
+          "overview"
+        ]
+      }
+    },
+    "/api/products/{product_id}": {
+      "get": {
+        "operationId": "product_api_products__product_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "product_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Product Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Product Api Products  Product Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Unknown product"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Product",
+        "tags": [
+          "products"
+        ]
+      }
+    },
+    "/api/quality/tests": {
+      "get": {
+        "operationId": "tests_api_quality_tests_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TestSummary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Tests",
+        "tags": [
+          "quality"
+        ]
+      }
+    },
+    "/api/reviews": {
+      "get": {
+        "operationId": "search_api_reviews_get",
+        "parameters": [
+          {
+            "description": "Words to find in the title or comment (Portuguese).",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "description": "Words to find in the title or comment (Portuguese).",
+              "maxLength": 60,
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "score",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 5,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Score"
+            }
+          },
+          {
+            "in": "query",
+            "name": "late_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Late Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "comments_only",
+            "required": false,
+            "schema": {
+              "default": true,
+              "title": "Comments Only",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "First purchase date (inclusive).",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "default": "2017-01-01",
+              "description": "First purchase date (inclusive).",
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last purchase date (inclusive).",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "default": "2018-08-31",
+              "description": "Last purchase date (inclusive).",
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer state, e.g. SP.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Customer state, e.g. SP.",
+              "title": "State"
+            }
+          },
+          {
+            "description": "Product category (English name).",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Product category (English name).",
+              "title": "Category"
+            }
+          },
+          {
+            "description": "Main payment type, e.g. credit_card.",
+            "in": "query",
+            "name": "payment_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Main payment type, e.g. credit_card.",
+              "title": "Payment Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search",
+        "tags": [
+          "reviews"
+        ]
+      }
+    },
+    "/api/reviews/summary": {
+      "get": {
+        "operationId": "summary_api_reviews_summary_get",
+        "parameters": [
+          {
+            "description": "First purchase date (inclusive).",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "default": "2017-01-01",
+              "description": "First purchase date (inclusive).",
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last purchase date (inclusive).",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "default": "2018-08-31",
+              "description": "Last purchase date (inclusive).",
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer state, e.g. SP.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Customer state, e.g. SP.",
+              "title": "State"
+            }
+          },
+          {
+            "description": "Product category (English name).",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Product category (English name).",
+              "title": "Category"
+            }
+          },
+          {
+            "description": "Main payment type, e.g. credit_card.",
+            "in": "query",
+            "name": "payment_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Main payment type, e.g. credit_card.",
+              "title": "Payment Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Summary"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Summary",
+        "tags": [
+          "reviews"
+        ]
+      }
+    },
+    "/api/sales/breakdown": {
+      "get": {
+        "operationId": "breakdown_api_sales_breakdown_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "by",
+            "required": false,
+            "schema": {
+              "default": "category",
+              "enum": [
+                "none",
+                "category",
+                "state",
+                "payment_type"
+              ],
+              "title": "By",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "First purchase date (inclusive).",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "default": "2017-01-01",
+              "description": "First purchase date (inclusive).",
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last purchase date (inclusive).",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "default": "2018-08-31",
+              "description": "Last purchase date (inclusive).",
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer state, e.g. SP.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Customer state, e.g. SP.",
+              "title": "State"
+            }
+          },
+          {
+            "description": "Product category (English name).",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Product category (English name).",
+              "title": "Category"
+            }
+          },
+          {
+            "description": "Main payment type, e.g. credit_card.",
+            "in": "query",
+            "name": "payment_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Main payment type, e.g. credit_card.",
+              "title": "Payment Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Breakdown"
+                  },
+                  "title": "Response Breakdown Api Sales Breakdown Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Breakdown",
+        "tags": [
+          "sales"
+        ]
+      }
+    },
+    "/api/sales/compare": {
+      "get": {
+        "description": "Two periods side by side: totals and the categories that moved most.",
+        "operationId": "compare_api_sales_compare_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "a_start",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "A Start",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "a_end",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "A End",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "b_start",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "B Start",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "b_end",
+            "required": true,
+            "schema": {
+              "format": "date",
+              "title": "B End",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Comparison"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Compare",
+        "tags": [
+          "sales"
+        ]
+      }
+    },
+    "/api/sales/timeseries": {
+      "get": {
+        "operationId": "timeseries_api_sales_timeseries_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "grain",
+            "required": false,
+            "schema": {
+              "default": "month",
+              "enum": [
+                "day",
+                "week",
+                "month",
+                "quarter"
+              ],
+              "title": "Grain",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "by",
+            "required": false,
+            "schema": {
+              "default": "none",
+              "enum": [
+                "none",
+                "category",
+                "state",
+                "payment_type"
+              ],
+              "title": "By",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "top",
+            "required": false,
+            "schema": {
+              "default": 6,
+              "maximum": 12,
+              "minimum": 1,
+              "title": "Top",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "First purchase date (inclusive).",
+            "in": "query",
+            "name": "start",
+            "required": false,
+            "schema": {
+              "default": "2017-01-01",
+              "description": "First purchase date (inclusive).",
+              "format": "date",
+              "title": "Start",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Last purchase date (inclusive).",
+            "in": "query",
+            "name": "end",
+            "required": false,
+            "schema": {
+              "default": "2018-08-31",
+              "description": "Last purchase date (inclusive).",
+              "format": "date",
+              "title": "End",
+              "type": "string"
+            }
+          },
+          {
+            "description": "Customer state, e.g. SP.",
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Customer state, e.g. SP.",
+              "title": "State"
+            }
+          },
+          {
+            "description": "Product category (English name).",
+            "in": "query",
+            "name": "category",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 80,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Product category (English name).",
+              "title": "Category"
+            }
+          },
+          {
+            "description": "Main payment type, e.g. credit_card.",
+            "in": "query",
+            "name": "payment_type",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 30,
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Main payment type, e.g. credit_card.",
+              "title": "Payment Type"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SalesPoint"
+                  },
+                  "title": "Response Timeseries Api Sales Timeseries Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Timeseries",
+        "tags": [
+          "sales"
+        ]
+      }
+    },
+    "/api/search": {
+      "get": {
+        "operationId": "search_api_search_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "required": true,
+            "schema": {
+              "maxLength": 60,
+              "minLength": 2,
+              "title": "Q",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Search Api Search Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Search",
+        "tags": [
+          "search"
+        ]
+      }
+    },
+    "/api/sellers/changed": {
+      "get": {
+        "operationId": "changed_sellers_api_sellers_changed_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Changed Sellers",
+        "tags": [
+          "sellers"
+        ]
+      }
+    },
+    "/api/sellers/compare": {
+      "get": {
+        "operationId": "compare_api_sellers_compare_get",
+        "parameters": [
+          {
+            "description": "2 to 4 seller ids, comma-separated.",
+            "in": "query",
+            "name": "ids",
+            "required": true,
+            "schema": {
+              "description": "2 to 4 seller ids, comma-separated.",
+              "pattern": "^[0-9a-f]{32}(,[0-9a-f]{32}){1,3}$",
+              "title": "Ids",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "additionalProperties": true,
+                    "type": "object"
+                  },
+                  "title": "Response Compare Api Sellers Compare Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Compare",
+        "tags": [
+          "sellers"
+        ]
+      }
+    },
+    "/api/sellers/scorecard": {
+      "get": {
+        "operationId": "scorecard_api_sellers_scorecard_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "standing",
+            "required": false,
+            "schema": {
+              "default": "all",
+              "enum": [
+                "all",
+                "good standing",
+                "needs attention",
+                "at risk",
+                "not rated"
+              ],
+              "title": "Standing",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "pattern": "^[A-Z]{2}$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "State"
+            }
+          },
+          {
+            "description": "Start of a seller id.",
+            "in": "query",
+            "name": "q",
+            "required": false,
+            "schema": {
+              "default": "",
+              "description": "Start of a seller id.",
+              "maxLength": 32,
+              "pattern": "^[0-9a-f]*$",
+              "title": "Q",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "sort",
+            "required": false,
+            "schema": {
+              "default": "revenue",
+              "enum": [
+                "revenue",
+                "orders",
+                "late_shipment",
+                "late_delivery",
+                "review",
+                "negative"
+              ],
+              "title": "Sort",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "order",
+            "required": false,
+            "schema": {
+              "default": "desc",
+              "enum": [
+                "asc",
+                "desc"
+              ],
+              "title": "Order",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 25,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScorePage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Scorecard",
+        "tags": [
+          "sellers"
+        ]
+      }
+    },
+    "/api/sellers/{seller_id}": {
+      "get": {
+        "operationId": "seller_api_sellers__seller_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seller_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Seller Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Seller Api Sellers  Seller Id  Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "Unknown seller"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Seller",
+        "tags": [
+          "sellers"
+        ]
+      }
+    },
+    "/api/sellers/{seller_id}/history": {
+      "get": {
+        "operationId": "seller_history_api_sellers__seller_id__history_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "seller_id",
+            "required": true,
+            "schema": {
+              "pattern": "^[0-9a-f]{32}$",
+              "title": "Seller Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "additionalProperties": true,
+                  "title": "Response Seller History Api Sellers  Seller Id  History Get",
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Seller History",
+        "tags": [
+          "sellers"
+        ]
+      }
+    },
+    "/api/whatif/delivery": {
+      "get": {
+        "description": "Every delivery moves by shift_days; each order then takes the average review (and negative share) observed\nfor orders that arrived that many days from the promise. An association, not a causal estimate.",
+        "operationId": "delivery_whatif_api_whatif_delivery_get",
+        "parameters": [
+          {
+            "description": "Move every delivery this many days earlier (negative) or later (positive).",
+            "in": "query",
+            "name": "shift_days",
+            "required": false,
+            "schema": {
+              "default": -2,
+              "description": "Move every delivery this many days earlier (negative) or later (positive).",
+              "maximum": 10,
+              "minimum": -10,
+              "title": "Shift Days",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatIf"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delivery Whatif",
+        "tags": [
+          "forecast"
+        ]
+      }
+    }
+  },
+  "tags": [
+    {
+      "description": "Headline figures, the monthly trend and alerts.",
+      "name": "overview"
+    },
+    {
+      "description": "Revenue and orders over time, broken down and compared.",
+      "name": "sales"
+    },
+    {
+      "description": "Search the orders and open one in full.",
+      "name": "orders"
+    },
+    {
+      "description": "RFM segments, cohorts, new against returning, customer history.",
+      "name": "customers"
+    },
+    {
+      "description": "Categories and products.",
+      "name": "products"
+    },
+    {
+      "description": "Scorecard against marketplace standards, detail, comparison, history.",
+      "name": "sellers"
+    },
+    {
+      "description": "Delivery by state, routes, promise accuracy and stages.",
+      "name": "delivery"
+    },
+    {
+      "description": "Review scores, the link to delays, and comment search.",
+      "name": "reviews"
+    },
+    {
+      "description": "Seller acquisition funnel and the live lead-scoring model.",
+      "name": "funnel"
+    },
+    {
+      "description": "Revenue forecast and the delivery what-if simulator.",
+      "name": "forecast"
+    },
+    {
+      "description": "Semantic-layer metrics and their generated SQL.",
+      "name": "metrics"
+    },
+    {
+      "description": "dbt test results, the model catalog and lineage.",
+      "name": "quality"
+    },
+    {
+      "description": "Global search.",
+      "name": "search"
+    },
+    {
+      "description": "Health.",
+      "name": "service"
+    }
+  ]
+}
