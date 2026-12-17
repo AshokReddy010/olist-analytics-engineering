@@ -7,6 +7,9 @@ import { queryClient } from "@/lib/queryClient";
 import { ThemeProvider } from "@/lib/theme";
 
 const Overview = lazy(() => import("@/pages/Overview"));
+const Sales = lazy(() => import("@/pages/Sales"));
+const Orders = lazy(() => import("@/pages/Orders"));
+const Delivery = lazy(() => import("@/pages/Delivery"));
 
 
 function NotFound() {
@@ -22,6 +25,9 @@ export default function App() {
             <Routes>
               <Route element={<Shell />}>
                 <Route index element={<Overview />} />
+                <Route path="sales" element={<Sales />} />
+                <Route path="orders" element={<Orders />} />
+                <Route path="delivery" element={<Delivery />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>

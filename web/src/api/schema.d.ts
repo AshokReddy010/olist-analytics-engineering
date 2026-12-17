@@ -1747,7 +1747,7 @@ export interface operations {
     routes_api_delivery_routes_get: {
         parameters: {
             query?: {
-                metric?: "orders" | "days" | "late";
+                /** @description Leave out routes with fewer delivered orders. */
                 min_orders?: number;
                 /** @description First purchase date (inclusive). */
                 start?: string;

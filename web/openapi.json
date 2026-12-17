@@ -2825,26 +2825,14 @@
         "operationId": "routes_api_delivery_routes_get",
         "parameters": [
           {
-            "in": "query",
-            "name": "metric",
-            "required": false,
-            "schema": {
-              "default": "days",
-              "enum": [
-                "orders",
-                "days",
-                "late"
-              ],
-              "title": "Metric",
-              "type": "string"
-            }
-          },
-          {
+            "description": "Leave out routes with fewer delivered orders.",
             "in": "query",
             "name": "min_orders",
             "required": false,
             "schema": {
               "default": 30,
+              "description": "Leave out routes with fewer delivered orders.",
+              "minimum": 1,
               "title": "Min Orders",
               "type": "integer"
             }

@@ -2,9 +2,7 @@
 promise is, and where the days go (approval, seller handling, transit)."""
 from __future__ import annotations
 
-from typing import Literal
-
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 
 from ..db import ServingDB
@@ -63,7 +61,7 @@ def states(f: Filters = Depends(filters), db: ServingDB = Depends(get_db)) -> li
 
 
 @router.get("/routes", response_model=list[Route])
-def routes(metric: Literal["orders", "days", "late"] = "days", min_orders: int = 30,
+def routes(min_orders: int = Query(30, ge=1, description="Leave out routes with fewer delivered orders."),
            f: Filters = Depends(filters), db: ServingDB = Depends(get_db)) -> list[Route]:
     where, params = order_where(f)
     rows = db.rows(f"""
@@ -72,7 +70,6 @@ def routes(metric: Literal["orders", "days", "late"] = "days", min_orders: int =
         from orders o join order_items i using (order_id)
         where {where} and o.is_delivered and o.delivered_at is not null and i.seller_state_at_sale is not null
         group by 1, 2 having count(distinct o.order_id) >= ? order by orders desc""", [*params, min_orders])
-    del metric
     return [Route(**r) for r in rows]
 
 

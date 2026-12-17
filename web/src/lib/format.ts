@@ -27,3 +27,5 @@ export const month = (iso: string) => new Date(`${iso.slice(0, 7)}-01T00:00:00Z`
 export const date = (iso: string | null | undefined) => (iso ? new Date(`${iso.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "–");
 export const shortId = (id: string) => `${id.slice(0, 8)}…${id.slice(-4)}`;
 export const label = (snake: string | null | undefined) => (snake ? snake.replaceAll("_", " ").replace(/^\w/, (c) => c.toUpperCase()) : "Unknown");
+export const titleCase = (s: string | null | undefined) => (s ? s.replace(/\b\p{L}/gu, (c) => c.toUpperCase()) : "–");
+export const plural = (n: number, one: string, many = `${one}s`) => `${count(n)} ${n === 1 ? one : many}`;
