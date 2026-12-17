@@ -251,3 +251,8 @@ def test_every_filter_value_works_on_every_filtered_endpoint(c):
     failures = [(p, f, r.status_code) for f in filters for p in paths
                 if (r := c.get(p, params=f)).status_code != 200]
     assert failures == []
+
+
+def test_a_reversed_date_range_is_rejected_with_a_clear_message(c):
+    r = c.get("/api/overview/kpis", params={"start": "2018-06-01", "end": "2017-01-01"})
+    assert r.status_code == 422 and "start must be on or before end" in r.text

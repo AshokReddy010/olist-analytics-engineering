@@ -31,6 +31,9 @@ export function useFilters() {
       const v = params.get(k);
       if (v) f[k] = v;
     }
+    // Links can carry a lower-case state or reversed dates; read them the way the visitor meant them.
+    if (f.state) f.state = f.state.toUpperCase();
+    if (f.start > f.end) [f.start, f.end] = [f.end, f.start];
     return f;
   }, [params]);
 
