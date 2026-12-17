@@ -45,7 +45,7 @@ export default function Forecast() {
       <Panel title="What if deliveries were faster or slower?" sub="Every delivery moves by the same number of days; each order then takes the average review seen for orders that arrived that many days from the promise.">
         <div className="grid g-side-main" style={{ alignItems: "start" }}>
           <div className="form">
-            <label htmlFor="shift">Move every delivery by <strong className="tabular" style={{ color: "var(--fg)" }}>{shift > 0 ? `+${shift}` : shift} days</strong> ({shift < 0 ? "earlier" : shift > 0 ? "later" : "no change"})</label>
+            <label htmlFor="shift" style={{ display: "block" }}>Move every delivery by <strong className="tabular" style={{ color: "var(--fg)" }}>{shift > 0 ? `+${shift}` : shift} days</strong> ({shift < 0 ? "earlier" : shift > 0 ? "later" : "no change"})</label>
             <input id="shift" type="range" min={-10} max={10} step={1} value={shift} onChange={(e) => setShift(Number(e.target.value))} aria-valuetext={`${shift} days`} />
             <div style={{ display: "flex", justifyContent: "space-between" }} className="muted small"><span>10 days earlier</span><span>10 days later</span></div>
             <p className="note">{r?.note}</p>

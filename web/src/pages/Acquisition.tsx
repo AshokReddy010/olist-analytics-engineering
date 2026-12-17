@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import type { EChartsOption } from "echarts";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { client, unwrap } from "@/api/client";
@@ -7,6 +7,7 @@ import { Async, ErrorBox, ExportButton, Facts, PageHead, Panel, Seg } from "@/co
 import { axis, type ChartTokens } from "@/lib/chartTheme";
 import { count, date, label, money, pct, shortId } from "@/lib/format";
 
+interface SegmentRow { group: string; signed: number; activated: number; median_days: number | null; revenue: number }
 type SegBy = "business_segment" | "lead_type" | "business_type";
 
 export default function Acquisition() {
@@ -19,6 +20,11 @@ export default function Acquisition() {
     mutationFn: (body: { origin: string; landing_page_id: string; weekday: string }) =>
       unwrap(client.POST("/api/lead-score", { body: { ...body, weekday: body.weekday as "Monday" } })),
   });
+
+  // Score the default lead once the options arrive, so the panel shows a worked example straight away.
+  const firstPage = opts.data?.landing_pages[0];
+  const { mutate } = score;
+  useEffect(() => { if (firstPage) mutate({ origin: "paid_search", landing_page_id: firstPage, weekday: "Tuesday" }); }, [firstPage, mutate]);
 
   const funnelChart = useCallback((t: ChartTokens): EChartsOption => {
     const d = [...(funnel.data ?? [])].reverse();
@@ -39,6 +45,7 @@ export default function Acquisition() {
     const avg = (opts.data?.model as { test_close_rate?: number } | undefined)?.test_close_rate ?? 0;
     const mine = score.data?.decile;
     return {
+      grid: { left: 8, right: 16, top: 24, bottom: 34, containLabel: true },
       tooltip: { trigger: "axis", valueFormatter: (v) => pct(v as number) },
       xAxis: { type: "category", data: d.map((x) => `D${x.decile}`), name: "model decile (1 = best)", nameLocation: "middle", nameGap: 26, nameTextStyle: { color: t.axis }, ...axis(t), splitLine: { show: false } },
       yAxis: { type: "value", ...axis(t), axisLabel: { ...axis(t).axisLabel, formatter: (v: number) => `${Math.round(v * 100)}%` } },
@@ -103,12 +110,12 @@ export default function Acquisition() {
       </div>
 
       <Panel title="Signed sellers by segment" actions={<Seg label="Group by" value={segBy} onChange={setSegBy} options={[{ value: "business_segment", label: "Segment" }, { value: "lead_type", label: "Lead type" }, { value: "business_type", label: "Business type" }]} />}>
-        <Async q={segs} height={300} empty={(d) => d.length === 0}>{(rows) => (
+        <Async q={segs} height={300} empty={(d) => d.length === 0}>{(data) => { const rows = data as unknown as SegmentRow[]; return (
           <div className="table-wrap"><table className="data">
             <thead><tr><th>{segBy === "business_segment" ? "Segment" : segBy === "lead_type" ? "Lead type" : "Business type"}</th><th className="num">Signed</th><th className="num">Sold something</th><th className="num">Activation</th><th className="num">Median days to sign</th><th className="num">Revenue so far</th></tr></thead>
             <tbody>{rows.slice(0, 15).map((s) => <tr key={s.group}><td>{label(s.group)}</td><td className="num">{count(s.signed)}</td><td className="num">{count(s.activated)}</td><td className="num">{pct(s.activated / Math.max(1, s.signed))}</td><td className="num">{s.median_days ?? "–"}</td><td className="num">{money(s.revenue)}</td></tr>)}</tbody>
           </table></div>
-        )}</Async>
+        ); }}</Async>
       </Panel>
     </>
   );
