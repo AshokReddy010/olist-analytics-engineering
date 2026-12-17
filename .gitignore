@@ -7,3 +7,7 @@ dbt_packages/
 data/raw/olist_geolocation_dataset.csv
 .user.yml
 exports/
+serving/
+.pytest_cache/
+.ruff_cache/
+__pycache__/
