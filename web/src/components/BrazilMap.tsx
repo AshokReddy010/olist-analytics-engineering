@@ -28,8 +28,8 @@ export function BrazilMap({ values, color, format, selected, onSelect, legend, l
           return (
             <button key={s.uf} type="button" className={`tile ${v == null || isLight(bg) ? "light" : ""}`} style={{ background: bg }}
               aria-pressed={selected === s.uf} onClick={() => onSelect?.(s.uf)}
-              aria-label={`${s.name}: ${v == null ? "no data" : format(v)}`} title={`${s.name}: ${v == null ? "no data" : format(v)}`}>
-              {s.uf}<small>{v == null ? "–" : format(v)}</small>
+              title={`${s.name}: ${v == null ? "no data" : format(v)}`}>
+              {s.uf}<small>{v == null ? "–" : format(v)}</small><span className="sr-only">{s.name}</span>
             </button>
           );
         })}

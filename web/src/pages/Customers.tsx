@@ -114,7 +114,7 @@ export default function Customers() {
       <div className="grid g-main-side">
         <Panel flush title="Segments" sub="All customers with at least one order. Global filters do not apply." actions={<ExportButton name="customer-segments" rows={segments.data as Record<string, unknown>[] | undefined} />}>
           <Async q={segments} height={320}>{(rows) => (
-            <div className="table-wrap"><table className="data">
+            <div className="table-wrap" tabIndex={0}><table className="data">
               <thead><tr><th>Segment</th><th className="num">Customers</th><th className="num">Revenue</th><th className="num">Avg order</th><th className="num">Days since last</th><th>What to do</th></tr></thead>
               <tbody>{rows.map((s) => <tr key={s.segment}><td><Badge tone={SEGMENT_TONE[s.segment] ?? "neutral"}>{s.segment}</Badge></td><td className="num">{count(s.customers)} <span className="muted">{pct(s.share, 0)}</span></td>
                 <td className="num">{money(s.revenue)}</td><td className="num">{money(s.avg_order_value)}</td><td className="num">{Math.round(s.avg_recency_days)}</td><td style={{ whiteSpace: "normal", minWidth: 220 }} className="small">{s.action}</td></tr>)}</tbody>

@@ -25,7 +25,7 @@ export function DataTable<T>({ data, columns, sort, onRowClick, caption, rowLabe
       : { getSortedRowModel: getSortedRowModel(), state: { sorting: local }, onSortingChange: setLocal }),
   });
   return (
-    <div className="table-wrap">
+    <div className="table-wrap" tabIndex={0}>
       <table className="data">
         {caption && <caption className="sr-only">{caption}</caption>}
         <thead>

@@ -65,7 +65,7 @@ export function OrderDrawer({ orderId, onClose }: { orderId: string; onClose: ()
             <section>
               <h3 style={{ marginBottom: 8 }}>Items ({d.items.length})</h3>
               {d.items.length === 0 ? <p className="muted">This order has no items in the source data (it was {label(o.order_status).toLowerCase()} before any item was recorded).</p> : (
-                <div className="table-wrap"><table className="data">
+                <div className="table-wrap" tabIndex={0}><table className="data">
                   <thead><tr><th>Product</th><th>Seller</th><th className="num">Price</th><th className="num">Freight</th><th>Shipped</th></tr></thead>
                   <tbody>{d.items.map((i) => (
                     <tr key={i.order_item_number}>

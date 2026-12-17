@@ -142,7 +142,7 @@ export function Shell() {
           <button type="button" className="btn icon ghost menu-btn" onClick={() => setMenu(true)} aria-label="Open menu"><Menu aria-hidden /></button>
           <FilterBar />
           <div className="topbar-tools">
-          <button type="button" className="btn search-btn" onClick={() => setPalette(true)} aria-label="Search (Ctrl+K)">
+          <button type="button" className="btn search-btn" onClick={() => setPalette(true)} title="Search (Ctrl+K)">
             <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}><Search aria-hidden /><span className="label-text">Search</span></span>
             <span className="kbd">Ctrl K</span>
           </button>

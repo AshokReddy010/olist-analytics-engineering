@@ -121,7 +121,7 @@ function ComparePanel({ ids, onRemove }: { ids: string[]; onRemove: (id: string)
         return (
           <div className="grid g-2">
             <Chart option={chart} height={260} label="Monthly revenue of the compared sellers" />
-            <div className="table-wrap"><table className="data">
+            <div className="table-wrap" tabIndex={0}><table className="data">
               <thead><tr><th>Measure</th>{rows.map((r) => <th key={String(r.seller.seller_id)} className="num">
                 <button type="button" onClick={() => onRemove(String(r.seller.seller_id))} aria-label={`Remove ${r.seller.seller_id} from comparison`}>{shortId(String(r.seller.seller_id))} <X size={12} aria-hidden /></button></th>)}</tr></thead>
               <tbody>
@@ -209,7 +209,7 @@ export default function Sellers() {
       </Panel>
       <Panel title="Sellers whose profile changed" sub="Location changes tracked with a dbt snapshot (slowly changing dimension, type 2). Click one to see its versions.">
         <Async q={changed} height={160} empty={(d) => d.items.length === 0}>{(d) => (
-          <div className="table-wrap"><table className="data">
+          <div className="table-wrap" tabIndex={0}><table className="data">
             <thead><tr><th>Seller</th><th className="num">Versions</th><th>First state</th><th>Current state</th></tr></thead>
             <tbody>{d.items.map((c) => <tr key={c.seller_id} className="clickable" tabIndex={0} onClick={() => setOpen(c.seller_id)} onKeyDown={(e) => e.key === "Enter" && setOpen(c.seller_id)}>
               <td className="mono-id">{shortId(c.seller_id)}</td><td className="num">{c.versions}</td><td>{c.first_state}</td><td>{c.current_state}</td></tr>)}</tbody>

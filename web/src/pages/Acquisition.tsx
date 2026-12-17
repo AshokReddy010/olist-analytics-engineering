@@ -64,7 +64,7 @@ export default function Acquisition() {
       <div className="grid g-main-side">
         <Panel flush title="Funnel by channel" sub="Leads from June 2017 to May 2018." actions={<ExportButton name="funnel-by-channel" rows={funnel.data as Record<string, unknown>[] | undefined} />}>
           <Async q={funnel} height={360}>{(rows) => (
-            <div className="table-wrap"><table className="data">
+            <div className="table-wrap" tabIndex={0}><table className="data">
               <thead><tr><th>Channel</th><th className="num">Leads</th><th className="num">Signed</th><th className="num">Lead → signed</th><th className="num">Signed → sold</th><th className="num">Median days to sign</th><th className="num">Revenue so far</th></tr></thead>
               <tbody>{rows.map((f) => <tr key={f.origin}><td>{label(f.origin)}</td><td className="num">{count(f.leads)}</td><td className="num">{count(f.closed_deals)}</td>
                 <td className="num"><span className="bar-cell"><i style={{ width: `${f.lead_to_close_rate * 300}px` }} />{pct(f.lead_to_close_rate)}</span></td><td className="num">{pct(f.close_to_activation_rate)}</td>
@@ -80,10 +80,10 @@ export default function Acquisition() {
           <Async q={opts} height={380}>{(o) => (
             <form className="form" onSubmit={(e) => { e.preventDefault(); score.mutate({ ...lead, landing_page_id: lead.landing_page_id || pages[0]! }); }}>
               <div className="grid g-3">
-                <label>Channel<select value={lead.origin} onChange={(e) => setLead((l) => ({ ...l, origin: e.target.value }))}>{o.origins.map((x) => <option key={x} value={x}>{label(x)}</option>)}</select></label>
-                <label>Landing page<select value={lead.landing_page_id || pages[0]} onChange={(e) => setLead((l) => ({ ...l, landing_page_id: e.target.value }))}>
+                <label htmlFor="l-origin">Channel<select id="l-origin" value={lead.origin} onChange={(e) => setLead((l) => ({ ...l, origin: e.target.value }))}>{o.origins.map((x) => <option key={x} value={x}>{label(x)}</option>)}</select></label>
+                <label htmlFor="l-page">Landing page<select id="l-page" value={lead.landing_page_id || pages[0]} onChange={(e) => setLead((l) => ({ ...l, landing_page_id: e.target.value }))}>
                   {pages.map((p, i) => <option key={p} value={p}>Page {i + 1} · {shortId(p)}</option>)}<option value="other">Any other page</option></select></label>
-                <label>Contact day<select value={lead.weekday} onChange={(e) => setLead((l) => ({ ...l, weekday: e.target.value }))}>{o.weekdays.map((d) => <option key={d}>{d}</option>)}</select></label>
+                <label htmlFor="l-day">Contact day<select id="l-day" value={lead.weekday} onChange={(e) => setLead((l) => ({ ...l, weekday: e.target.value }))}>{o.weekdays.map((d) => <option key={d}>{d}</option>)}</select></label>
               </div>
               <div><button className="btn primary" type="submit" disabled={score.isPending}>{score.isPending ? "Scoring…" : "Score lead"}</button></div>
               {score.error && <ErrorBox error={score.error} />}
@@ -111,7 +111,7 @@ export default function Acquisition() {
 
       <Panel title="Signed sellers by segment" actions={<Seg label="Group by" value={segBy} onChange={setSegBy} options={[{ value: "business_segment", label: "Segment" }, { value: "lead_type", label: "Lead type" }, { value: "business_type", label: "Business type" }]} />}>
         <Async q={segs} height={300} empty={(d) => d.length === 0}>{(data) => { const rows = data as unknown as SegmentRow[]; return (
-          <div className="table-wrap"><table className="data">
+          <div className="table-wrap" tabIndex={0}><table className="data">
             <thead><tr><th>{segBy === "business_segment" ? "Segment" : segBy === "lead_type" ? "Lead type" : "Business type"}</th><th className="num">Signed</th><th className="num">Sold something</th><th className="num">Activation</th><th className="num">Median days to sign</th><th className="num">Revenue so far</th></tr></thead>
             <tbody>{rows.slice(0, 15).map((s) => <tr key={s.group}><td>{label(s.group)}</td><td className="num">{count(s.signed)}</td><td className="num">{count(s.activated)}</td><td className="num">{pct(s.activated / Math.max(1, s.signed))}</td><td className="num">{s.median_days ?? "–"}</td><td className="num">{money(s.revenue)}</td></tr>)}</tbody>
           </table></div>
