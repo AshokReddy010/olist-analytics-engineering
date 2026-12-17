@@ -30,8 +30,14 @@ and the project uses [Semantic Versioning](https://semver.org/).
   changes of thousands of percent.
 - Split time series include an "other" group so stacks add up to the total.
 
+### Changed (deployment)
+- The live demo moves from Hugging Face Spaces (Docker Spaces now need a paid plan) to a free Render web service:
+  the deploy workflow calls a Render deploy hook; the image runs one worker by default (`WEB_CONCURRENCY`), about
+  220 MB at peak, within the free 512 MB.
+
 ### Removed
 - The v2 static site in `api/static/`.
+- The Hugging Face Space files (`deploy/huggingface-space/`).
 
 ## [2.0.0] - 2026-12-16
 

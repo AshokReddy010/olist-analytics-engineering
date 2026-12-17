@@ -22,7 +22,7 @@ dashboard and a Power BI report read the same marts.
 | Metrics | 13 business metrics in the dbt semantic layer (simple, ratio, cumulative and month-over-month) |
 | Serving | FastAPI with 40 typed endpoints in 13 routers and shared global filters, 36 API tests, a read-only DuckDB serving database |
 | App | React 19, strict TypeScript with types generated from the OpenAPI spec, TanStack Query and Table, ECharts; 32 Playwright end-to-end and axe accessibility tests |
-| Delivery | GitHub Actions: lint, build and test, Docker image, publish to GitHub Container Registry, deploy to Hugging Face |
+| Delivery | GitHub Actions: lint, build and test, Docker image, publish to GitHub Container Registry, deploy to Render |
 
 ## Architecture
 

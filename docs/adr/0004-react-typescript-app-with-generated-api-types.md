@@ -16,7 +16,7 @@ have meant hand-maintaining many response shapes in untyped code, where an API c
 - **Server state in TanStack Query**, with long stale times because the data changes only when the pipeline runs.
 - **Global filters in the URL** (date range, state, category, payment type), so every view can be bookmarked and
   shared, and the back button works.
-- **Hash routing.** The same build is served by FastAPI's static mount, by a Hugging Face Space and as a static
+- **Hash routing.** The same build is served by FastAPI's static mount, by the container on Render and as a static
   preview with recorded responses; hash routes work in all three without server rewrites.
 - **Design tokens in CSS variables** (navy, steel and amber; light and dark), read by the chart wrapper so charts
   follow the theme.
