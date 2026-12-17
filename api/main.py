@@ -9,7 +9,6 @@ import logging
 import time
 import uuid
 from contextlib import asynccontextmanager
-from pathlib import Path
 
 from fastapi import FastAPI, Request, Response
 from fastapi.middleware.cors import CORSMiddleware
@@ -37,7 +36,6 @@ from .schemas import Health
 from .settings import Settings
 
 log = logging.getLogger("olist.api")
-STATIC = Path(__file__).parent / "static"
 ROUTERS = (overview, sales, orders, customers, products, sellers, delivery, reviews, funnel, forecast, metrics,
            quality, search)
 TAGS = [
@@ -107,8 +105,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     # The site is served from the root after the API routes, so /api/* and /docs always win and the page's
     # relative links work the same on the server and in a static preview.
-    if STATIC.exists():
-        app.mount("/", StaticFiles(directory=STATIC, html=True), name="site")
+    if settings.static_dir.exists():
+        app.mount("/", StaticFiles(directory=settings.static_dir, html=True), name="site")
     return app
 
 

@@ -215,3 +215,10 @@ def test_every_get_endpoint_answers_quickly(c):
         t = time.perf_counter()
         ok(c, p)
         assert time.perf_counter() - t < 2.0, p
+
+
+def test_kpis_say_when_there_is_no_fair_comparison(c):
+    full = ok(c, "/api/overview/kpis")
+    assert full["comparable"] is False and all(k["change"] is None for k in full["kpis"])
+    half = ok(c, "/api/overview/kpis", start="2018-01-01", end="2018-06-30")
+    assert half["comparable"] is True

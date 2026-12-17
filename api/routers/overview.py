@@ -28,6 +28,8 @@ class Kpis(BaseModel):
     end: date
     previous_start: date
     previous_end: date
+    comparable: bool = Field(description="False when the previous period holds too few orders (under 10% of this "
+                                         "one) for a fair comparison; changes are then left empty.")
     kpis: list[Kpi]
 
 
@@ -70,19 +72,21 @@ def kpis(f: Filters = Depends(filters), db: ServingDB = Depends(get_db)) -> Kpis
     prev_w, prev_p = order_where(prev)
     a = db.one(KPI_SQL.format(where=now_w), now_p)
     b = db.one(KPI_SQL.format(where=prev_w), prev_p)
+    comparable = bool(b.get("orders")) and b["orders"] >= 0.1 * (a.get("orders") or 0)
     out = []
     for key, label, unit, better in KPI_META:
         v, p = a.get(key), b.get(key)
         v = float(v) if v is not None else None
         p = float(p) if p is not None else None
-        if v is None or p in (None, 0):
+        if not comparable or v is None or p in (None, 0):
             change = None
         elif unit == "rate":
             change = (v - p) * 100
         else:
             change = (v - p) / abs(p)
         out.append(Kpi(key=key, label=label, value=v, previous=p, change=change, unit=unit, better=better))
-    return Kpis(start=f.start, end=f.end, previous_start=prev.start, previous_end=prev.end, kpis=out)
+    return Kpis(start=f.start, end=f.end, previous_start=prev.start, previous_end=prev.end, comparable=comparable,
+                kpis=out)
 
 
 @router.get("/trend", response_model=list[TrendPoint])
@@ -110,19 +114,19 @@ def alerts(f: Filters = Depends(filters), db: ServingDB = Depends(get_db)) -> li
         if r["late"] and r["late"] > 0.10:
             out.append(Alert(severity="high", title=f"{r['state']}: {r['late']:.0%} of deliveries late",
                              detail=f"{r['n']:,} delivered orders in the period; the marketplace standard is 10%.",
-                             link=f"#delivery?state={r['state']}"))
+                             link=f"/delivery?state={r['state']}"))
     risk = db.one("select count(*) filter (where standing = 'at risk') at_risk, "
                   "count(*) filter (where standing <> 'not rated') rated from seller_scorecard")
     at_risk = risk["at_risk"]
     if at_risk:
         out.append(Alert(severity="medium", title=f"{at_risk:,} sellers fail two or more standards",
                          detail=f"Out of {risk['rated']:,} sellers with enough orders to rate.",
-                         link="#sellers?standing=at%20risk"))
+                         link="/sellers?standing=at%20risk"))
     for r in db.rows(f"""
             select i.category_name, count(distinct o.order_id) n, avg(o.review_score) review
             from orders o join order_items i using (order_id) where {where}
             group by 1 having count(distinct o.order_id) >= 300 order by review limit 1""", params):
         out.append(Alert(severity="low", title=f"Lowest-rated large category: {r['category_name'].replace('_', ' ')}",
                          detail=f"Average review {r['review']:.2f} across {r['n']:,} orders.",
-                         link=f"#products?category={r['category_name']}"))
+                         link=f"/products?category={r['category_name']}"))
     return out
