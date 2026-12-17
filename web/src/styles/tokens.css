@@ -1,0 +1,85 @@
+/* Olist Marketplace Intelligence design tokens.
+   Palette: harbour navy (structure), steel blue (data), signal amber (attention). Neutrals carry a slight blue bias.
+   Status colours: teal-green for good, amber for watch, brick red for bad. No pinks or purples anywhere. */
+@import "@fontsource-variable/archivo/wdth.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+
+:root {
+  --font-display: "Archivo Variable", "Archivo", "Arial Narrow", system-ui, sans-serif;
+  --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* scale: 12 / 13 / 14 / 16 / 20 / 26 / 34 */
+  --fs-xs: 0.75rem; --fs-sm: 0.8125rem; --fs-md: 0.875rem; --fs-lg: 1rem;
+  --fs-xl: 1.25rem; --fs-2xl: 1.625rem; --fs-3xl: 2.125rem;
+
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 24px; --space-6: 32px; --space-7: 48px;
+  --radius-sm: 4px; --radius-md: 8px; --radius-lg: 12px;
+  --sidebar-w: 248px;
+
+  /* brand */
+  --navy-950: #08111d; --navy-900: #0c1a2b; --navy-800: #13263d; --navy-700: #1c3553;
+  --steel-600: #2f5d82; --steel-500: #3d74a0; --steel-400: #5b8fbb; --steel-300: #8fb4d3; --steel-100: #e3edf6;
+  --amber-600: #b7791f; --amber-500: #d9962b; --amber-400: #ebb04a; --amber-100: #fbf0db;
+
+  /* light theme */
+  --bg: #f2f4f7;
+  --surface: #ffffff;
+  --surface-2: #f7f9fb;
+  --surface-sunk: #e9edf2;
+  --line: #dbe1e8;
+  --line-strong: #c3ccd7;
+  --fg: #132235;
+  --fg-2: #46566a;
+  --fg-3: #6b7a8c;
+  --accent: var(--steel-600);
+  --accent-fg: #ffffff;
+  --accent-soft: var(--steel-100);
+  --signal: var(--amber-600);
+  --signal-soft: var(--amber-100);
+  --good: #1f7a5c; --good-soft: #dff1ea;
+  --warn: #a8670f; --warn-soft: #fbefd9;
+  --bad: #b23a30; --bad-soft: #f8e3e0;
+  --focus: #d9962b;
+  --shadow-1: 0 1px 2px rgb(12 26 43 / 0.06), 0 1px 1px rgb(12 26 43 / 0.04);
+  --shadow-pop: 0 12px 32px rgb(12 26 43 / 0.18), 0 2px 6px rgb(12 26 43 / 0.08);
+
+  /* sidebar is always navy */
+  --side-bg: var(--navy-900); --side-fg: #c9d6e4; --side-fg-2: #8199b3; --side-active: #ffffff;
+  --side-hover: rgb(255 255 255 / 0.06); --side-line: rgb(255 255 255 / 0.08);
+
+  /* charts: categorical order chosen for contrast on both themes */
+  --c1: #3d74a0; --c2: #d9962b; --c3: #2a8c82; --c4: #6c7f95; --c5: #9a6b3c; --c6: #1f4e79; --c7: #7fa8c9; --c8: #b5a072;
+  --chart-grid: #e4e9ef; --chart-axis: #6b7a8c;
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0a1420; --surface: #0f1c2c; --surface-2: #132235; --surface-sunk: #0b1622;
+    --line: #1f3149; --line-strong: #2c4361;
+    --fg: #e4ebf3; --fg-2: #a9b8c9; --fg-3: #7d8fa4;
+    --accent: var(--steel-400); --accent-fg: #08111d; --accent-soft: #16304a;
+    --signal: var(--amber-400); --signal-soft: #33270f;
+    --good: #4cb78f; --good-soft: #0f2e25; --warn: #ebb04a; --warn-soft: #33270f; --bad: #e0705f; --bad-soft: #3a1915;
+    --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4); --shadow-pop: 0 16px 40px rgb(0 0 0 / 0.55);
+    --side-bg: var(--navy-950);
+    --c1: #5b8fbb; --c2: #ebb04a; --c3: #48ad9f; --c4: #8a9bb0; --c5: #c08b55; --c6: #8fb4d3; --c7: #3d74a0; --c8: #cdb98a;
+    --chart-grid: #1c2d42; --chart-axis: #7d8fa4;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0a1420; --surface: #0f1c2c; --surface-2: #132235; --surface-sunk: #0b1622;
+  --line: #1f3149; --line-strong: #2c4361;
+  --fg: #e4ebf3; --fg-2: #a9b8c9; --fg-3: #7d8fa4;
+  --accent: var(--steel-400); --accent-fg: #08111d; --accent-soft: #16304a;
+  --signal: var(--amber-400); --signal-soft: #33270f;
+  --good: #4cb78f; --good-soft: #0f2e25; --warn: #ebb04a; --warn-soft: #33270f; --bad: #e0705f; --bad-soft: #3a1915;
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 0.4); --shadow-pop: 0 16px 40px rgb(0 0 0 / 0.55);
+  --side-bg: var(--navy-950);
+  --c1: #5b8fbb; --c2: #ebb04a; --c3: #48ad9f; --c4: #8a9bb0; --c5: #c08b55; --c6: #8fb4d3; --c7: #3d74a0; --c8: #cdb98a;
+  --chart-grid: #1c2d42; --chart-axis: #7d8fa4;
+  color-scheme: dark;
+}

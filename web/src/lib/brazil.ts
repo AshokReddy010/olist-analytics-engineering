@@ -1,0 +1,32 @@
+/** The 27 federative units, placed on a 7×8 tile grid that keeps Brazil's rough shape (north at the top). */
+export const STATES: { uf: string; name: string; region: string; row: number; col: number }[] = [
+  { uf: "RR", name: "Roraima", region: "North", row: 0, col: 2 },
+  { uf: "AP", name: "Amapá", region: "North", row: 0, col: 4 },
+  { uf: "AM", name: "Amazonas", region: "North", row: 1, col: 1 },
+  { uf: "PA", name: "Pará", region: "North", row: 1, col: 3 },
+  { uf: "MA", name: "Maranhão", region: "Northeast", row: 1, col: 4 },
+  { uf: "CE", name: "Ceará", region: "Northeast", row: 1, col: 5 },
+  { uf: "RN", name: "Rio Grande do Norte", region: "Northeast", row: 1, col: 6 },
+  { uf: "AC", name: "Acre", region: "North", row: 2, col: 0 },
+  { uf: "RO", name: "Rondônia", region: "North", row: 2, col: 1 },
+  { uf: "TO", name: "Tocantins", region: "North", row: 2, col: 3 },
+  { uf: "PI", name: "Piauí", region: "Northeast", row: 2, col: 4 },
+  { uf: "PE", name: "Pernambuco", region: "Northeast", row: 2, col: 5 },
+  { uf: "PB", name: "Paraíba", region: "Northeast", row: 2, col: 6 },
+  { uf: "MT", name: "Mato Grosso", region: "Center-West", row: 3, col: 2 },
+  { uf: "GO", name: "Goiás", region: "Center-West", row: 3, col: 3 },
+  { uf: "BA", name: "Bahia", region: "Northeast", row: 3, col: 4 },
+  { uf: "SE", name: "Sergipe", region: "Northeast", row: 3, col: 5 },
+  { uf: "AL", name: "Alagoas", region: "Northeast", row: 3, col: 6 },
+  { uf: "MS", name: "Mato Grosso do Sul", region: "Center-West", row: 4, col: 2 },
+  { uf: "DF", name: "Distrito Federal", region: "Center-West", row: 4, col: 3 },
+  { uf: "MG", name: "Minas Gerais", region: "Southeast", row: 4, col: 4 },
+  { uf: "ES", name: "Espírito Santo", region: "Southeast", row: 4, col: 5 },
+  { uf: "SP", name: "São Paulo", region: "Southeast", row: 5, col: 3 },
+  { uf: "RJ", name: "Rio de Janeiro", region: "Southeast", row: 5, col: 4 },
+  { uf: "PR", name: "Paraná", region: "South", row: 6, col: 2 },
+  { uf: "SC", name: "Santa Catarina", region: "South", row: 6, col: 3 },
+  { uf: "RS", name: "Rio Grande do Sul", region: "South", row: 7, col: 2 },
+];
+export const STATE_NAME: Record<string, string> = Object.fromEntries(STATES.map((s) => [s.uf, s.name]));
+export const PAYMENT_TYPES = ["credit_card", "boleto", "voucher", "debit_card"] as const;
