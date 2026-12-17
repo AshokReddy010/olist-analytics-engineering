@@ -10,11 +10,13 @@ export class ApiError extends Error {
 }
 
 /**
- * Snapshot mode: when the page is built with <html data-snapshot="data.json">, every GET is answered from a recorded
+ * Snapshot mode: when the page carries <meta name="olist-snapshot" content="data.json"> (or <html data-snapshot>), every GET is answered from a recorded
  * file instead of the server. That lets the same build run as a static preview with no backend.
  */
 let snapshot: Promise<Record<string, unknown>> | null = null;
-const snapshotUrl = typeof document !== "undefined" ? document.documentElement.dataset.snapshot : undefined;
+const snapshotUrl = typeof document !== "undefined"
+  ? (document.querySelector<HTMLMetaElement>('meta[name="olist-snapshot"]')?.content ?? document.documentElement.dataset.snapshot)
+  : undefined;
 
 export function snapshotKey(url: URL): string {
   const params = [...url.searchParams.entries()].sort(([a], [b]) => a.localeCompare(b));
