@@ -79,9 +79,18 @@ def test_funnel_and_caching_headers(client):
     assert r.headers["cache-control"] == "public, max-age=300"
 
 
-def test_explorer_page_is_served(client):
-    r = client.get("/")
-    assert r.status_code == 200 and "Olist" in r.text
+def test_the_web_app_is_served_from_the_root_and_the_api_still_wins(serving_db, tmp_path):
+    from fastapi.testclient import TestClient
+
+    from api.main import create_app
+    from api.settings import Settings
+
+    (tmp_path / "index.html").write_text("<title>Olist Marketplace Intelligence</title>")
+    with TestClient(create_app(Settings(serving_db=serving_db, static_dir=tmp_path))) as c:
+        r = c.get("/")
+        assert r.status_code == 200 and "Olist Marketplace Intelligence" in r.text
+        assert c.get("/api/health").json()["status"] == "ok"
+        assert c.get("/api/no-such-endpoint").status_code == 404
 
 
 def test_breakdown_of_a_rate_ranks_groups_by_volume_not_by_the_rate(client):

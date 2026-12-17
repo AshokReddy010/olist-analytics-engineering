@@ -14,3 +14,15 @@ models:
       +materialized: view
     marts:
       +materialized: table
+
+vars:
+  seller_batch: 2
+  # Marketplace standards for the seller scorecard (mart_seller_scorecard), modelled on published marketplace
+  # policies: Amazon asks for a late shipment rate under 4% and Walmart 5% or below. Sellers with fewer than
+  # min_orders_for_status orders are not rated.
+  seller_standards:
+    max_late_shipment_rate: 0.05
+    max_late_delivery_rate: 0.10
+    max_negative_review_rate: 0.15
+    max_cancellation_rate: 0.02
+    min_orders_for_status: 10
