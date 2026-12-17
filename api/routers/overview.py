@@ -115,12 +115,17 @@ def alerts(f: Filters = Depends(filters), db: ServingDB = Depends(get_db)) -> li
             out.append(Alert(severity="high", title=f"{r['state']}: {r['late']:.0%} of deliveries late",
                              detail=f"{r['n']:,} delivered orders in the period; the marketplace standard is 10%.",
                              link=f"/delivery?state={r['state']}"))
-    risk = db.one("select count(*) filter (where standing = 'at risk') at_risk, "
-                  "count(*) filter (where standing <> 'not rated') rated from seller_scorecard")
+    # Only the sellers behind the filtered orders; each seller's standing covers their whole history.
+    risk = db.one(f"""select count(*) filter (where s.standing = 'at risk') at_risk,
+                             count(*) filter (where s.standing <> 'not rated') rated
+                      from seller_scorecard s
+                      where s.seller_id in (select i.seller_id from order_items i join orders o using (order_id)
+                                            where {where})""", params)
     at_risk = risk["at_risk"]
     if at_risk:
-        out.append(Alert(severity="medium", title=f"{at_risk:,} sellers fail two or more standards",
-                         detail=f"Out of {risk['rated']:,} sellers with enough orders to rate.",
+        out.append(Alert(severity="medium", title=f"{at_risk:,} of the sellers in this view fail two or more standards",
+                         detail=f"Out of {risk['rated']:,} rated sellers behind these orders; standing covers each "
+                                "seller's whole history.",
                          link="/sellers?standing=at%20risk"))
     for r in db.rows(f"""
             select i.category_name, count(distinct o.order_id) n, avg(o.review_score) review

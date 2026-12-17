@@ -49,7 +49,8 @@ def test_trend_and_alerts(c):
     trend = ok(c, "/api/overview/trend")
     assert len(trend) == 20 and trend[0]["period"] == "2017-01-01"
     alerts = ok(c, "/api/overview/alerts")
-    assert any("sellers fail" in a["title"] for a in alerts)
+    assert any("fail two or more standards" in a["title"] for a in alerts)
+    assert all("sellers" not in a["title"] for a in ok(c, "/api/overview/alerts", state="AC", category="air_conditioning", payment_type="credit_card"))
 
 
 def test_sales_timeseries_breakdown_and_compare(c):

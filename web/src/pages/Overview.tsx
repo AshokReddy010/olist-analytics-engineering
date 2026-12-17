@@ -98,9 +98,11 @@ export default function Overview() {
   return (
     <>
       <PageHead title="Overview"
-        lede={<>Marketplace performance from {date(filters.start)} to {date(filters.end)}{filters.state ? `, customers in ${filters.state}` : ""}{filters.category ? `, ${label(filters.category).toLowerCase()}` : ""}. Changes compare with the period of the same length just before it.</>} />
+        lede={<>Marketplace performance from {date(filters.start)} to {date(filters.end)}{filters.state ? `, customers in ${filters.state}` : ""}{filters.category ? `, ${label(filters.category).toLowerCase()}` : ""}{filters.payment_type ? `, paid by ${label(filters.payment_type).toLowerCase()}` : ""}. Changes compare with the period of the same length just before it.</>} />
       <Kpis items={kpis.data?.kpis.map((k) => toKpi(k, kpis.data.comparable))} loading={kpis.isPending} />
-      {kpis.data && !kpis.data.comparable && (
+      {kpis.data && (kpis.data.kpis.find((k) => k.key === "orders")?.value ?? 0) === 0 ? (
+        <p className="note">No orders match these filters. Clear a filter or widen the period.</p>
+      ) : kpis.data && !kpis.data.comparable && (
         <p className="note">No change figures: the {date(kpis.data.previous_start)} – {date(kpis.data.previous_end)} period before this one has too few orders for a fair comparison. Pick a shorter period to see changes.</p>
       )}
 
@@ -108,7 +110,7 @@ export default function Overview() {
         <Panel title="Revenue and orders by month" sub="Revenue excludes cancelled orders. Bars: revenue; line: orders.">
           <Async q={trend} height={380} empty={(d) => d.length === 0}>{() => <Chart option={revenueChart} height={380} label="Monthly revenue and order count" />}</Async>
         </Panel>
-        <Panel title="Needs attention" sub="Computed from the filtered data">
+        <Panel title="Needs attention" sub="Computed from the orders in this view">
           <Async q={alerts} height={300} empty={(d) => d.length === 0}>{(list) => (
             <div className="alerts">
               {list.map((a) => {
