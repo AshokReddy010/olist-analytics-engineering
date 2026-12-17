@@ -1,8 +1,8 @@
 name: Deploy
 
 # On every push to main that passes CI: build the production image, publish it to GitHub Container Registry
-# (ghcr.io), then point the Hugging Face Space at the new image so the live demo updates.
-# The Space step runs only when the HF_TOKEN secret and the HF_SPACE variable are set (see docs/RUNBOOK.md).
+# (ghcr.io), then ask Render to redeploy the live demo from the new image.
+# The Render step runs only when the RENDER_DEPLOY_HOOK secret is set (see docs/RUNBOOK.md).
 
 on:
   workflow_run:
@@ -51,34 +51,23 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  space:
+  render:
     needs: image
     runs-on: ubuntu-latest
     env:
-      HF_TOKEN: ${{ secrets.HF_TOKEN }}
-      HF_SPACE: ${{ vars.HF_SPACE }}
+      RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
     steps:
-      - uses: actions/checkout@v5
-      - name: Point the Space at the new image
-        if: env.HF_TOKEN != '' && env.HF_SPACE != ''
+      - name: Redeploy the live demo on Render
+        if: env.RENDER_DEPLOY_HOOK != ''
         run: |
-          owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
-          # Values pasted into GitHub settings can carry spaces, line breaks or a full URL; keep only owner/name.
-          space=$(printf '%s' "$HF_SPACE" | tr -d '[:space:]' | sed -E 's#^https?://huggingface.co/(spaces/)?##; s#[?/]+$##')
-          token=$(printf '%s' "$HF_TOKEN" | tr -d '[:space:]')
-          if ! printf '%s' "$space" | grep -Eq '^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$'; then
-            echo "::error::HF_SPACE must look like username/space-name (got '$space')."; exit 1
-          fi
-          echo "Deploying to https://huggingface.co/spaces/${space}"
-          git clone "https://user:${token}@huggingface.co/spaces/${space}" space
-          cp deploy/huggingface-space/README.md space/README.md
-          sed "s#__IMAGE__#ghcr.io/${owner}/olist-metrics-api:${{ needs.image.outputs.tag }}#" \
-            deploy/huggingface-space/Dockerfile > space/Dockerfile
-          cd space
-          git config user.name "github-actions" && git config user.email "actions@users.noreply.github.com"
-          git add README.md Dockerfile
-          git diff --cached --quiet || git commit -m "Deploy ${{ needs.image.outputs.tag }}"
-          git push
-      - name: Space not configured
-        if: env.HF_TOKEN == '' || env.HF_SPACE == ''
-        run: echo "::notice::Image published; set HF_TOKEN (secret) and HF_SPACE (variable) to deploy the live demo."
+          # A value pasted into GitHub settings can carry spaces or a line break.
+          hook=$(printf '%s' "$RENDER_DEPLOY_HOOK" | tr -d '[:space:]')
+          case "$hook" in
+            https://api.render.com/deploy/*) ;;
+            *) echo "::error::RENDER_DEPLOY_HOOK must be the Deploy Hook URL from Render (https://api.render.com/deploy/...)."; exit 1 ;;
+          esac
+          curl -fsS -X POST "$hook" > /dev/null
+          echo "Render is deploying image tag ${{ needs.image.outputs.tag }} (pulled as :latest)."
+      - name: Render not configured
+        if: env.RENDER_DEPLOY_HOOK == ''
+        run: echo "::notice::Image published; add the RENDER_DEPLOY_HOOK secret to redeploy the live demo automatically."

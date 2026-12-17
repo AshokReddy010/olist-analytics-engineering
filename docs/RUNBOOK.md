@@ -29,7 +29,8 @@ Configuration (environment variables):
 | `OLIST_SERVING_DB` | `serving/olist_serving.duckdb` | serving database to open (read-only) |
 | `OLIST_CORS_ORIGINS` | `*` | comma-separated origins allowed to call the API from a browser |
 | `OLIST_CACHE_SECONDS` | `300` | `cache-control: max-age` on successful API responses |
-| `PORT` | `7860` (image only) | port the server listens on |
+| `PORT` | `7860` (image only) | port the server listens on (Render sets it) |
+| `WEB_CONCURRENCY` | `1` (image only) | number of server processes; one fits a 512 MB instance |
 
 ## Deploy
 
@@ -37,19 +38,23 @@ Every push to `main` that passes CI runs `.github/workflows/deploy.yml`:
 
 1. builds the image (the build stage runs the whole pipeline) and pushes it to
    `ghcr.io/ashokreddy010/olist-metrics-api:<short sha>` and `:latest`;
-2. if configured, updates the Hugging Face Space to that exact tag, which restarts the live demo.
+2. if configured, calls the Render deploy hook, and Render pulls `:latest` and restarts the live demo.
 
-One-time setup for the live demo:
+One-time setup for the live demo (free; Render's free web service sleeps after 15 minutes without visitors and takes
+about a minute to wake):
 
-1. After the first successful deploy run, open the package on GitHub (profile → Packages → olist-metrics-api →
-   Package settings) and set its visibility to **Public**, so Hugging Face can pull it.
-2. Create a free Hugging Face account and a new **Space** with the **Docker** SDK (blank template).
-3. Create a Hugging Face access token with **write** permission.
-4. In this GitHub repository: Settings → Secrets and variables → Actions → add the secret `HF_TOKEN` (the token) and
-   the variable `HF_SPACE` (`<hf-username>/<space-name>`).
-5. Re-run the Deploy workflow (Actions → Deploy → Run workflow).
+1. The package `ghcr.io/ashokreddy010/olist-metrics-api` must be **Public** (profile → Packages → Package
+   settings); it is public by default here because the repository is.
+2. On render.com: New → Web Service → **Existing image**, image URL
+   `ghcr.io/ashokreddy010/olist-metrics-api:latest`, instance type **Free**, health check path `/api/health`.
+   Render sets `PORT` itself and the image reads it. Leave `WEB_CONCURRENCY` unset (one worker fits in 512 MB).
+3. In the service's Settings, copy the **Deploy Hook** URL and add it to this GitHub repository as the secret
+   `RENDER_DEPLOY_HOOK` (Settings → Secrets and variables → Actions). Treat it like a password.
+4. Run the Deploy workflow (Actions → Deploy → Run workflow), or push to `main`.
 
-Roll back: re-run the Deploy workflow from an earlier commit, or edit the Space's `Dockerfile` to an earlier tag.
+Roll back: in Render, Manual Deploy → pick an earlier image tag (`ghcr.io/ashokreddy010/olist-metrics-api:<sha>`).
+
+Hugging Face is no longer used: Docker Spaces need a paid plan since 2026.
 
 ## Troubleshooting
 
