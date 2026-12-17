@@ -16,7 +16,6 @@ from fastapi import FastAPI, HTTPException, Query, Request, Response
 from fastapi import Path as PathParam
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
-from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import __version__
@@ -189,11 +188,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def funnel(request: Request) -> list[FunnelRow]:
         return [FunnelRow(**r) for r in db(request).rows("select * from funnel_by_origin order by leads desc")]
 
-    @app.get("/", include_in_schema=False)
-    def index() -> FileResponse:
-        return FileResponse(STATIC / "index.html")
-
-    app.mount("/static", StaticFiles(directory=STATIC), name="static")
+    # The site is served from the root after the API routes, so /api/* and /docs always win and the page's
+    # relative links (styles.css, fonts/, #metrics) work the same on the server and in a static preview.
+    app.mount("/", StaticFiles(directory=STATIC, html=True), name="site")
     return app
 
 

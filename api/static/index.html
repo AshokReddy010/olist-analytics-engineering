@@ -3,109 +3,286 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Olist Metrics Explorer</title>
-<meta name="description" content="Metrics defined once in the dbt semantic layer, served by a FastAPI service, with the seller history (SCD2).">
-<link rel="stylesheet" href="/static/styles.css">
+<title>Olist Analytics</title>
+<meta name="claude:search" content="A multi-page analytics web app for a Brazilian e-commerce marketplace: an overview of delivery delays and reviews with headline figures, a metrics explorer with charts, breakdowns and the SQL behind each number, a seller history timeline, a lead funnel by marketing channel, and an about page describing how the data platform is built.">
+<meta name="description" content="Metrics defined once in the dbt semantic layer, served by a FastAPI service: delivery, reviews, revenue, seller history and the lead funnel of the Olist marketplace.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%2306222e'/%3E%3Crect x='8' y='15' width='4' height='9' rx='1' fill='%23dff1f7'/%3E%3Crect x='14' y='10' width='4' height='14' rx='1' fill='%23dff1f7'/%3E%3Crect x='20' y='6' width='4' height='18' rx='1' fill='%23ff2e7e'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap top-row">
-    <div>
-      <h1>Olist Metrics Explorer</h1>
-      <p class="sub">Every number on this page comes from one definition in the dbt semantic layer.</p>
+<header class="nav">
+  <div class="wrap">
+    <a class="brand" href="#overview" aria-label="Olist Analytics, overview">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="9" fill="currentColor"/><rect x="8" y="15" width="4" height="9" rx="1" fill="var(--ground)"/><rect x="14" y="10" width="4" height="14" rx="1" fill="var(--ground)"/><rect x="20" y="6" width="4" height="18" rx="1" fill="#ff2e7e"/></svg>
+      <span>Olist Analytics<small>dbt semantic layer and API</small></span>
+    </a>
+    <nav class="links" aria-label="Pages">
+      <a href="#overview">Overview</a>
+      <a href="#metrics">Metrics</a>
+      <a href="#sellers">Seller history</a>
+      <a href="#funnel">Lead funnel</a>
+      <a href="#about">About</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="btn small" data-docs href="/docs">API docs</a>
+      <a class="btn small primary" href="https://github.com/AshokReddy010/olist-analytics-engineering">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5a11.5 11.5 0 0 0-3.64 22.41c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.53-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.77 2.7 1.26 3.36.96.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.69 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 12 .5Z"/></svg>
+        Code
+      </a>
     </div>
-    <div class="build" id="build" aria-live="polite">Loading…</div>
   </div>
-  <nav class="wrap tabs" role="tablist">
-    <button role="tab" aria-selected="true" data-tab="metrics">Metrics</button>
-    <button role="tab" aria-selected="false" data-tab="sellers">Seller history</button>
-    <button role="tab" aria-selected="false" data-tab="funnel">Lead funnel</button>
-    <a class="docs" href="/docs">API docs</a>
-  </nav>
 </header>
 
-<main class="wrap">
-  <section id="tab-metrics" class="panel" role="tabpanel">
-    <div class="explorer">
-      <aside class="picker" aria-label="Metrics">
-        <div id="metric-list"></div>
-      </aside>
-      <div class="view">
-        <div class="view-head">
+<main>
+  <!-- ================= OVERVIEW ================= -->
+  <section class="page" id="page-overview" aria-labelledby="hero-title">
+    <div class="hero">
+      <div class="wrap">
+        <figure class="hero-chart" aria-label="Late delivery rate and average review score by month" style="margin-top:0;margin-bottom:0">
+          <div class="legend"><span><i style="background:var(--pink)"></i>Late deliveries, share of delivered orders</span>
+            <span><i style="background:var(--series-2)"></i>Average review score, 1 to 5</span></div>
+          <div class="plot"><canvas id="hero-chart"></canvas></div>
+        </figure>
+        <div class="hero-copy">
+          <span class="chip pink">Brazilian marketplace, January 2017 to August 2018</span>
+          <h1 id="hero-title">When parcels ran late, reviews fell with them</h1>
+          <p class="lead" id="hero-lead">Loading the numbers</p>
+          <p class="muted">Every figure on this site is defined once in a dbt semantic layer and served by an API, so the
+            same question always gets the same answer.</p>
+          <div class="actions">
+            <a class="btn primary" href="#metrics">Explore the metrics</a>
+            <a class="btn" href="#about">How it is built</a>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="wrap"><div class="figures card" id="figures" aria-live="polite"></div></div>
+
+    <div class="wrap section">
+      <h2>Three ways into the data</h2>
+      <p class="muted">Pick a question. Every view reads the same API.</p>
+      <div class="tiles">
+        <a class="tile card" href="#metrics">
+          <svg class="spark" id="spark-revenue" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true"></svg>
+          <h3>How is the business doing?</h3>
+          <p class="muted">13 metrics by month, quarter or year, broken down by state, payment type or channel.</p>
+          <span class="go">Open the metrics</span>
+        </a>
+        <a class="tile card" href="#sellers">
+          <svg class="spark" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="0" y="12" width="300" height="18" rx="6" fill="var(--ice)"/>
+            <rect x="0" y="12" width="140" height="18" rx="6" fill="var(--teal)"/><rect x="143" y="12" width="86" height="18" fill="var(--pink)"/>
+            <rect x="232" y="12" width="68" height="18" rx="6" fill="var(--series-2)"/>
+            <rect x="0" y="42" width="300" height="18" rx="6" fill="var(--ice)"/>
+            <rect x="0" y="42" width="196" height="18" rx="6" fill="var(--teal)"/><rect x="199" y="42" width="101" height="18" rx="6" fill="var(--pink)"/>
+          </svg>
+          <h3>Where was a seller when they sold?</h3>
+          <p class="muted">A type 2 history keeps every version of a seller, so old sales keep their old location.</p>
+          <span class="go">Open seller history</span>
+        </a>
+        <a class="tile card" href="#funnel">
+          <svg class="spark" viewBox="0 0 300 70" preserveAspectRatio="none" aria-hidden="true">
+            <rect x="0" y="4" width="300" height="16" rx="5" fill="color-mix(in srgb, var(--teal) 35%, var(--ice))"/>
+            <rect x="0" y="27" width="150" height="16" rx="5" fill="var(--pink)"/>
+            <rect x="0" y="50" width="68" height="16" rx="5" fill="var(--series-2)"/>
+          </svg>
+          <h3>Which channels bring sellers who sell?</h3>
+          <p class="muted">8,000 marketing leads followed to a signed seller and a first sale, channel by channel.</p>
+          <span class="go">Open the funnel</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="band">
+      <div class="wrap">
+        <h2>From ten CSV files to one API</h2>
+        <p>Raw files become a tested star schema with dbt, metrics are defined once in the semantic layer, and a
+          read-only serving database feeds this site. CI rebuilds and tests all of it on every change.</p>
+        <div class="pipeline">
+          <div><em>Raw files</em><b>10</b><span>Olist CSV files from Kaggle</span></div>
+          <div><em>Staging</em><b>11</b><span>views that rename, cast and clean keys</span></div>
+          <div><em>History</em><b>SCD2</b><span>a dbt snapshot of every seller version</span></div>
+          <div><em>Marts</em><b>10</b><span>facts and dimensions with enforced contracts</span></div>
+          <div class="hot"><em>Semantic layer</em><b>13</b><span>metrics, each defined once</span></div>
+          <div><em>Serving</em><b id="pipe-values">10,035</b><span>pre-computed values, read-only</span></div>
+          <div><em>API</em><b>7</b><span>typed endpoints behind this site</span></div>
+        </div>
+        <div class="actions">
+          <a class="btn" href="https://github.com/AshokReddy010/olist-analytics-engineering/blob/main/docs/DESIGN.md">Read the design document</a>
+          <a class="btn" data-docs href="/docs">Try the API</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= METRICS ================= -->
+  <section class="page" id="page-metrics" aria-labelledby="metrics-title">
+    <div class="wrap page-head">
+      <h1 id="metrics-title">Metrics, defined once</h1>
+      <p>Pick a metric, a period and a breakdown. Every number comes from one definition, and you can read the SQL that
+        computes it.</p>
+    </div>
+    <div class="wrap explorer">
+      <aside class="rail card" id="rail" aria-label="Metrics"><p class="loading" style="padding:10px">Loading</p></aside>
+      <div class="panel card">
+        <div class="panel-head">
           <div>
-            <h2 id="m-label">&nbsp;</h2>
-            <p id="m-desc" class="muted"></p>
+            <h2 id="m-label">Loading</h2>
+            <p class="muted" id="m-desc"></p>
+            <span class="chip" id="m-type"></span>
           </div>
-          <span id="m-type" class="badge"></span>
+          <div class="big" id="m-big" aria-live="polite"></div>
         </div>
-        <div class="controls">
-          <label>Period
-            <select id="grain"></select>
-          </label>
-          <label>Break down by
-            <select id="dimension"></select>
-          </label>
-          <div class="headline" id="headline"></div>
+        <div class="toolbar">
+          <div class="seg" id="grain" role="group" aria-label="Period"></div>
+          <label class="field">Break down by <select id="dimension"></select></label>
+          <div class="seg view-tabs" id="views" role="group" aria-label="View">
+            <button type="button" data-view="chart" aria-pressed="true">Chart</button>
+            <button type="button" data-view="table" aria-pressed="false">Table</button>
+            <button type="button" data-view="sql" aria-pressed="false">SQL</button>
+          </div>
         </div>
-        <div class="chart-box"><canvas id="chart" aria-label="Metric chart" role="img"></canvas></div>
-        <div class="error" id="m-error" hidden></div>
-        <details class="sql">
-          <summary>How this metric is computed</summary>
-          <p class="muted">The SQL the semantic layer (MetricFlow) generates for this metric by month. The API serves
-            pre-computed results of exactly this query.</p>
+        <div data-v="chart" class="chart-box"><canvas id="m-chart" role="img" aria-label="Metric chart"></canvas></div>
+        <div data-v="table" class="scroll" hidden><table id="m-table"></table></div>
+        <div data-v="sql" class="sql" hidden>
+          <div class="bar"><span class="note">Generated by the semantic layer (MetricFlow) for this metric by month.
+            The API serves the pre-computed results of exactly this query.</span>
+            <button class="btn small" type="button" id="copy-sql">Copy SQL</button></div>
           <pre><code id="m-sql"></code></pre>
-          <button class="ghost" id="copy-sql" type="button">Copy SQL</button>
-        </details>
-        <details class="table-toggle">
-          <summary>Show the numbers</summary>
-          <div class="table-scroll"><table id="m-table"></table></div>
-        </details>
+        </div>
+        <p class="error" id="m-error" hidden></p>
       </div>
     </div>
   </section>
 
-  <section id="tab-sellers" class="panel" role="tabpanel" hidden>
-    <div class="two-col">
-      <div>
-        <h2>Sellers whose profile changed</h2>
-        <p class="muted">A type 2 slowly changing dimension keeps every version of a seller. Each sale is joined to
-          the version that was valid on its order date, so old sales keep the old location.
-          <strong>The relocations are simulated</strong>: the public data has no history.</p>
-        <ul class="changed" id="changed"></ul>
-        <div class="pager">
-          <button class="ghost" id="prev" type="button">Previous</button>
-          <span id="page-info" class="muted"></span>
-          <button class="ghost" id="next" type="button">Next</button>
+  <!-- ================= SELLERS ================= -->
+  <section class="page" id="page-sellers" aria-labelledby="sellers-title">
+    <div class="wrap page-head">
+      <h1 id="sellers-title">Every version of every seller</h1>
+      <p>When a seller moves, a type 2 slowly changing dimension closes the old version and opens a new one. Each sale
+        joins the version that was valid on its order date: without that, 868 sales would be reported in the wrong
+        state.</p>
+      <span class="chip">The relocations are simulated: the public data has no history</span>
+    </div>
+    <div class="wrap sellers">
+      <div class="card seller-list">
+        <form class="lookup" id="lookup" style="padding:10px 6px 0">
+          <input type="text" id="seller-id" placeholder="Paste a 32-character seller id" pattern="[0-9a-f]{32}"
+                 autocomplete="off" spellcheck="false" aria-label="Seller id" required>
+          <button class="btn primary small" type="submit">Look up</button>
+        </form>
+        <div id="changed" aria-live="polite"><p class="loading" style="padding:12px">Loading sellers</p></div>
+        <div class="pager"><button class="btn small" id="prev" type="button">Previous</button>
+          <span class="note" id="page-info"></span><button class="btn small" id="next" type="button">Next</button></div>
+      </div>
+      <div class="card seller-card" id="seller" aria-live="polite">
+        <div class="empty">
+          <svg viewBox="0 0 120 80" aria-hidden="true"><rect x="4" y="20" width="112" height="14" rx="5" fill="var(--ice)"/>
+            <rect x="4" y="20" width="60" height="14" rx="5" fill="var(--teal)"/><rect x="66" y="20" width="50" height="14" rx="5" fill="var(--pink)"/>
+            <rect x="4" y="46" width="112" height="14" rx="5" fill="var(--ice)"/><rect x="4" y="46" width="90" height="14" rx="5" fill="var(--line)"/></svg>
+          Choose a seller to see their versions on a timeline.
         </div>
       </div>
-      <div>
-        <h2>Version history</h2>
-        <form id="seller-form" class="seller-form">
-          <label for="seller-id">Seller id</label>
-          <div class="row">
-            <input id="seller-id" name="seller" placeholder="32-character id" pattern="[0-9a-f]{32}" required
-                   autocomplete="off" spellcheck="false">
-            <button type="submit">Look up</button>
+    </div>
+  </section>
+
+  <!-- ================= FUNNEL ================= -->
+  <section class="page" id="page-funnel" aria-labelledby="funnel-title">
+    <div class="wrap page-head">
+      <h1 id="funnel-title">Where good sellers come from</h1>
+      <p>Marketing leads from June 2017 to May 2018, followed to a signed seller and a first sale, by the channel that
+        brought them.</p>
+    </div>
+    <div class="wrap">
+      <div class="callouts" id="callouts"></div>
+      <div class="card funnel">
+        <div class="controls">
+          <div class="key"><span><i style="background:color-mix(in srgb, var(--teal) 35%, var(--ice))"></i>Leads</span>
+            <span><i style="background:var(--pink)"></i>Signed as sellers</span><span><i style="background:var(--ink)"></i>Made a sale</span></div>
+          <div class="seg" id="fsort" role="group" aria-label="Sort channels by">
+            <button type="button" data-sort="leads" aria-pressed="true">Most leads</button>
+            <button type="button" data-sort="lead_to_close_rate" aria-pressed="false">Close rate</button>
+            <button type="button" data-sort="revenue_from_channel" aria-pressed="false">Seller revenue</button>
           </div>
-        </form>
-        <div id="history" class="history"><p class="muted">Pick a seller on the left or paste an id.</p></div>
+        </div>
+        <div id="frows"><p class="loading">Loading the funnel</p></div>
       </div>
     </div>
   </section>
 
-  <section id="tab-funnel" class="panel" role="tabpanel" hidden>
-    <h2>Seller acquisition by channel</h2>
-    <p class="muted">Marketing leads (June 2017 to May 2018) followed to a signed seller and a first sale.</p>
-    <div class="table-scroll"><table id="funnel"></table></div>
+  <!-- ================= ABOUT ================= -->
+  <section class="page" id="page-about" aria-labelledby="about-title">
+    <div class="wrap page-head">
+      <h1 id="about-title">About this project</h1>
+      <p>An end-to-end analytics engineering project on the public Olist datasets, built the way a data team runs it in
+        production: modelled, tested, versioned, documented and deployed automatically.</p>
+    </div>
+    <div class="wrap about">
+      <div class="card">
+        <h2>What it shows</h2>
+        <ul class="done">
+          <li><span><strong>A tested star schema in dbt.</strong> 27 models in staging, intermediate and mart layers on
+            DuckDB, with an incremental fact table and a conformed date dimension.</span></li>
+          <li><span><strong>History that stays true.</strong> A dbt snapshot and a type 2 seller dimension; every sale
+            joins the seller version valid on its order date.</span></li>
+          <li><span><strong>One definition per metric.</strong> 13 metrics in the dbt semantic layer (MetricFlow):
+            simple, ratio, cumulative and month over month, validated against the warehouse in CI.</span></li>
+          <li><span><strong>A real backend.</strong> A FastAPI service with typed responses, OpenAPI docs, validation,
+            pagination, request ids and caching, reading a read-only serving database.</span></li>
+          <li><span><strong>Shipped like production.</strong> SQL and Python linting, a multi-stage Docker image that
+            runs as a non-root user, CI on every change and automatic deploys.</span></li>
+        </ul>
+        <h3 style="margin-top:26px">Built with</h3>
+        <div class="stack">
+          <span class="chip">dbt Core</span><span class="chip">DuckDB</span><span class="chip">MetricFlow</span>
+          <span class="chip">SQL</span><span class="chip">Python</span><span class="chip">FastAPI</span>
+          <span class="chip">Pydantic</span><span class="chip">Chart.js</span><span class="chip">Docker</span>
+          <span class="chip">GitHub Actions</span><span class="chip">sqlfluff</span><span class="chip">pytest</span>
+          <span class="chip">Power BI</span>
+        </div>
+        <div class="links-row">
+          <a class="btn primary" href="https://github.com/AshokReddy010/olist-analytics-engineering">Source code</a>
+          <a class="btn" href="https://github.com/AshokReddy010/olist-analytics-engineering/blob/main/docs/DESIGN.md">Design document</a>
+          <a class="btn" href="https://github.com/AshokReddy010/olist-analytics-engineering/tree/main/docs/adr">Decision records</a>
+        </div>
+      </div>
+      <div style="display:grid;gap:24px">
+        <div class="card">
+          <h2>Checked on every change</h2>
+          <div class="checks">
+            <div><span class="num">94</span><span>data tests on keys, relationships, ranges and money</span></div>
+            <div><span class="num">4</span><span>unit tests on the transformation logic</span></div>
+            <div><span class="num">3</span><span>models with enforced contracts</span></div>
+            <div><span class="num">17</span><span>API tests on the public contract</span></div>
+          </div>
+          <p class="note">Three source-data problems are reported, not hidden: 249 orders whose payments do not match
+            their value, 2 untranslated categories and 1 lead that closed before its first contact.</p>
+        </div>
+        <div class="card">
+          <div class="author"><span class="avatar">AR</span>
+            <div><h3>Ashok Reddy Bhimavarapu</h3><span class="muted">Data analyst: SQL, dbt, data quality and reporting</span></div></div>
+          <div class="links-row">
+            <a class="btn small" href="https://www.linkedin.com/in/ashokreddy1">LinkedIn</a>
+            <a class="btn small" href="https://github.com/AshokReddy010">GitHub</a>
+            <a class="btn small" href="https://ashokreddy010.github.io">Portfolio</a>
+          </div>
+          <p class="note" style="margin-top:16px">Data: Brazilian E-Commerce Public Dataset and Marketing Funnel by Olist
+            (Kaggle). Orders 2016 to 2018; leads June 2017 to May 2018.</p>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 
-<footer class="wrap foot">
-  <span>Data: Olist public datasets (Kaggle). Built with dbt, MetricFlow, DuckDB and FastAPI.</span>
-  <a href="https://github.com/AshokReddy010/olist-analytics-engineering">Source on GitHub</a>
+<footer>
+  <div class="wrap">
+    <span id="build">Connecting to the API</span>
+    <span>Built with dbt, MetricFlow, DuckDB and FastAPI by Ashok Reddy Bhimavarapu.
+      <a href="https://github.com/AshokReddy010/olist-analytics-engineering">Source on GitHub</a></span>
+  </div>
 </footer>
 
-<script src="/static/chart.umd.min.js"></script><!-- Chart.js 4.4.4, MIT, bundled: no CDN at runtime -->
-<script src="/static/app.js"></script>
+<script src="chart.umd.min.js"></script>
+<script src="app.js"></script>
 </body>
 </html>

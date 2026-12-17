@@ -5,7 +5,7 @@
 
 An end-to-end analytics engineering project on the public Olist e-commerce and marketing-funnel datasets: raw CSV files
 are modelled with dbt into a tested star schema in DuckDB, metrics are defined once in the dbt semantic layer
-(MetricFlow), and a FastAPI service serves them to a metrics explorer, a static dashboard and a Power BI report.
+(MetricFlow), and a FastAPI service serves them to a five-page web app, a static dashboard and a Power BI report.
 
 **▶ [Static dashboard](https://ashokreddy010.github.io/olist-analytics-engineering/)** ·
 [dbt docs and lineage](https://ashokreddy010.github.io/olist-analytics-engineering/dbt-docs.html) ·
@@ -176,7 +176,9 @@ breakdown, and stores the answers (10,035 values) and the SQL MetricFlow generat
 | `GET /api/sellers/{seller_id}/history` | every version of one seller |
 | `GET /api/funnel` | the funnel by channel |
 
-Interactive OpenAPI documentation is served at `/docs`. Responses carry `x-request-id`, `server-timing` and
+The web app (`api/static/`) is served by the same service: an overview of the delivery and review finding with
+headline figures, the metrics explorer with the SQL behind each number, the seller history timeline, the lead funnel
+and an about page. Interactive OpenAPI documentation is served at `/docs`. Responses carry `x-request-id`, `server-timing` and
 `cache-control` headers; the database is opened read-only; the container runs as a non-root user with a read-only
 file system.
 
