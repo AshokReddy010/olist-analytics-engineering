@@ -63,7 +63,14 @@ jobs:
         if: env.HF_TOKEN != '' && env.HF_SPACE != ''
         run: |
           owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
-          git clone "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" space
+          # Values pasted into GitHub settings can carry spaces, line breaks or a full URL; keep only owner/name.
+          space=$(printf '%s' "$HF_SPACE" | tr -d '[:space:]' | sed -E 's#^https?://huggingface.co/(spaces/)?##; s#[?/]+$##')
+          token=$(printf '%s' "$HF_TOKEN" | tr -d '[:space:]')
+          if ! printf '%s' "$space" | grep -Eq '^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$'; then
+            echo "::error::HF_SPACE must look like username/space-name (got '$space')."; exit 1
+          fi
+          echo "Deploying to https://huggingface.co/spaces/${space}"
+          git clone "https://user:${token}@huggingface.co/spaces/${space}" space
           cp deploy/huggingface-space/README.md space/README.md
           sed "s#__IMAGE__#ghcr.io/${owner}/olist-metrics-api:${{ needs.image.outputs.tag }}#" \
             deploy/huggingface-space/Dockerfile > space/Dockerfile
