@@ -1,0 +1,85 @@
+version: 2
+
+semantic_models:
+  - name: leads
+    description: One row per marketing lead (fct_lead_funnel), followed from first contact to signed seller to first sale.
+    model: ref('fct_lead_funnel')
+    defaults:
+      agg_time_dimension: first_contact_date
+    entities:
+      - name: lead
+        type: primary
+        expr: lead_id
+    dimensions:
+      - name: first_contact_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: origin
+        type: categorical
+      - name: business_segment
+        type: categorical
+    measures:
+      - name: lead_count
+        agg: count
+        expr: lead_id
+      - name: closed_lead_count
+        agg: sum
+        expr: case when is_closed then 1 else 0 end
+      - name: activated_seller_count
+        agg: sum
+        expr: case when is_activated then 1 else 0 end
+      - name: days_to_close_total
+        agg: sum
+        expr: days_to_close
+
+metrics:
+  - name: leads
+    label: Marketing leads
+    type: simple
+    type_params:
+      measure: lead_count
+
+  - name: closed_leads
+    label: Signed sellers
+    description: Leads that signed up as sellers.
+    type: simple
+    type_params:
+      measure: closed_lead_count
+
+  - name: activated_sellers
+    label: Activated sellers
+    description: Signed sellers that made at least one sale.
+    type: simple
+    type_params:
+      measure: activated_seller_count
+
+  - name: days_to_close_sum
+    label: Sum of days to close
+    type: simple
+    type_params:
+      measure: days_to_close_total
+
+  - name: lead_close_rate
+    label: Lead close rate
+    description: Share of leads that signed up as sellers.
+    type: ratio
+    type_params:
+      numerator: closed_leads
+      denominator: leads
+
+  - name: seller_activation_rate
+    label: Seller activation rate
+    description: Share of signed sellers that went on to make at least one sale.
+    type: ratio
+    type_params:
+      numerator: activated_sellers
+      denominator: closed_leads
+
+  - name: average_days_to_close
+    label: Average days to close
+    description: Mean days from first contact to signing, for leads that signed.
+    type: ratio
+    type_params:
+      numerator: days_to_close_sum
+      denominator: closed_leads
