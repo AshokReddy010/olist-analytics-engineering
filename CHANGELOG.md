@@ -13,7 +13,7 @@ and the project uses [Semantic Versioning](https://semver.org/).
 - dbt unit tests (4), enforced model contracts (3 models), a `reconciles_to` generic test, `safe_divide` and
   `audit_columns` macros, exposures for every consumer.
 - Serving database (`scripts/build_metric_store.py`) and a FastAPI service with typed responses, OpenAPI docs,
-  pagination, validation, request ids, caching headers and 16 tests.
+  pagination, validation, request ids, caching headers and 17 tests.
 - Metrics explorer page: charts by month, quarter or year with breakdowns, the generated SQL behind each metric, the
   seller version history and the funnel.
 - Docker image (multi-stage, non-root, read-only file system, health check) and docker-compose.

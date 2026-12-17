@@ -113,7 +113,7 @@ async function drawMetric() {
       borderColor: PALETTE[i % PALETTE.length],
       backgroundColor: PALETTE[i % PALETTE.length] + (dimension ? "" : "22"),
       fill: !dimension,
-      tension: 0.25,
+      tension: 0,
       pointRadius: grain === "month" ? 2 : 4,
       spanGaps: true,
     };

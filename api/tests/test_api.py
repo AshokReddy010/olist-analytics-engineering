@@ -13,7 +13,7 @@ def test_health_reports_the_build(client):
 
 
 def test_metrics_list_and_detail(client):
-    assert [m["name"] for m in client.get("/api/metrics").json()] == ["revenue"]
+    assert sorted(m["name"] for m in client.get("/api/metrics").json()) == ["late_rate", "revenue"]
     d = client.get("/api/metrics/revenue").json()
     assert d["grains"] == ["month", "quarter"]
     assert set(d["dimensions"]) == {"customer_state"} and "SP" in d["dimensions"]["customer_state"]
@@ -82,3 +82,10 @@ def test_funnel_and_caching_headers(client):
 def test_explorer_page_is_served(client):
     r = client.get("/")
     assert r.status_code == 200 and "Olist" in r.text
+
+
+def test_breakdown_of_a_rate_ranks_groups_by_volume_not_by_the_rate(client):
+    # in the fixture, "late_rate" is highest in the smallest states; the chart must still show the biggest states
+    v = client.get("/api/metrics/late_rate/values", params={"dimension": "customer_state"}).json()
+    names = [s["dimension_value"] for s in v["series"]]
+    assert names[0] == "SP" and "DF" not in names

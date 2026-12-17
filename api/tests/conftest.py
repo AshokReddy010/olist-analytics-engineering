@@ -24,11 +24,15 @@ def serving_db(tmp_path_factory):
         for i, state in enumerate(["SP", "RJ", "MG", "PR", "RS", "SC", "BA", "GO", "ES", "DF"]):
             rows.append(("revenue", "month", "customer_state", state, month, v / (i + 1)))
     rows.append(("revenue", "quarter", "", "", "2018-01-01", 370.0))
+    for i, state in enumerate(["SP", "RJ", "MG", "PR", "RS", "SC", "BA", "GO", "ES", "DF"]):
+        rows.append(("orders", "month", "customer_state", state, "2018-01-01", 1000.0 / (i + 1)))
+        rows.append(("late_rate", "month", "customer_state", state, "2018-01-01", 0.01 * (i + 1)))
     con.executemany("insert into metric_values values (?, ?, ?, ?, ?, ?)", rows)
     con.execute("create table metric_definitions (name varchar, label varchar, description varchar, type varchar, "
                 "semantic_model varchar, sql varchar)")
     con.execute("insert into metric_definitions values ('revenue', 'Revenue (BRL)', 'Items plus freight.', "
-                "'simple', 'orders', 'SELECT 1')")
+                "'simple', 'orders', 'SELECT 1'), ('late_rate', 'Late rate', 'Late share.', 'ratio', 'orders', "
+                "'SELECT 2')")
     con.execute("create table seller_history as select * from (values "
                 f"('sk1', '{SELLER}', 'campinas', 'SP', timestamp '1900-01-01', timestamp '9999-12-31', true, 1),"
                 f"('sk2', '{MOVER}', 'santos', 'SP', timestamp '1900-01-01', timestamp '2017-06-01', false, 1),"
