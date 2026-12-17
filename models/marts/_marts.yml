@@ -26,8 +26,21 @@ models:
                 min_value: 0
 
   - name: fct_order_items
-    description: One row per item sold, with product category.
+    description: >
+      One row per item sold, with product category and the seller version (seller_sk) valid when the order was
+      placed (a point-in-time join to dim_sellers_history).
     data_tests:
+      - reconciles_to:
+          arguments:
+            column_name: item_price
+            compare_model: ref('stg_order_items')
+            compare_column: item_price
+      - reconciles_to:
+          arguments:
+            column_name: item_price + freight_value
+            compare_model: ref('fct_orders')
+            compare_column: order_value
+            group_by: purchase_month
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [order_id, order_item_number]
@@ -37,18 +50,53 @@ models:
     columns:
       - name: category_name
         data_tests: [not_null]
+      - name: seller_sk
+        description: The seller version valid at the time of the order. Every sale must find one.
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sellers_history')
+                field: seller_sk
 
   - name: dim_customers
     description: One row per person, with first order, cohort month, order count and lifetime value.
+    config:
+      contract:
+        enforced: true
     columns:
       - name: customer_unique_id
+        data_type: varchar
         description: Primary key.
+        constraints:
+          - type: not_null
         data_tests: [unique, not_null]
+      - name: customer_state
+        data_type: varchar
+        description: State of the customer's most recent order.
+      - name: customer_city
+        data_type: varchar
+      - name: first_order_at
+        data_type: timestamp
+      - name: last_order_at
+        data_type: timestamp
+      - name: cohort_month
+        data_type: date
+        description: Month of the first order that was not cancelled.
+      - name: order_count
+        data_type: bigint
+      - name: cancelled_order_count
+        data_type: bigint
       - name: lifetime_value
+        data_type: decimal(38,2)
         data_tests:
           - dbt_utils.accepted_range:
               arguments:
                 min_value: 0
+      - name: avg_review_score
+        data_type: double
+      - name: is_repeat_customer
+        data_type: boolean
 
   - name: dim_products
     description: One row per product with an English category name.
@@ -99,7 +147,104 @@ models:
 
   - name: mart_funnel_by_origin
     description: Funnel conversion rates and revenue by lead origin channel.
+    config:
+      contract:
+        enforced: true
     columns:
       - name: origin
+        data_type: varchar
         description: Primary key.
+        constraints:
+          - type: not_null
         data_tests: [unique, not_null]
+      - name: leads
+        data_type: bigint
+      - name: closed_deals
+        data_type: bigint
+      - name: activated_sellers
+        data_type: bigint
+      - name: lead_to_close_rate
+        data_type: double
+      - name: close_to_activation_rate
+        data_type: double
+      - name: median_days_to_close
+        data_type: double
+      - name: revenue_from_channel
+        data_type: decimal(38,2)
+
+  - name: dim_sellers_history
+    description: >
+      Type 2 slowly changing dimension of seller location, built from the snap_sellers snapshot. One row per seller
+      per version; valid_from / valid_to bound each version (the first version starts in 1900, the current one ends
+      on 9999-12-31). The changes come from a SIMULATED feed (seeds/seller_changes.csv).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [seller_id, version]
+      - dbt_utils.mutually_exclusive_ranges:
+          arguments:
+            lower_bound_column: valid_from
+            upper_bound_column: valid_to
+            partition_by: seller_id
+            gaps: not_allowed
+    columns:
+      - name: seller_sk
+        description: Surrogate key of the seller version. Primary key.
+        data_tests: [unique, not_null]
+      - name: seller_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sellers')
+                field: seller_id
+      - name: is_current
+        description: True for the version in force today. Exactly one per seller.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [true]
+              config:
+                where: "valid_to = cast('9999-12-31' as timestamp)"
+
+exposures:
+  - name: web_dashboard
+    label: Olist web dashboard (GitHub Pages)
+    type: dashboard
+    maturity: high
+    url: https://ashokreddy010.github.io/olist-analytics-engineering/
+    description: Static dashboard built by scripts/export_web.py; CI checks its data matches the marts.
+    depends_on:
+      - ref('fct_orders')
+      - ref('fct_order_items')
+      - ref('dim_sellers')
+      - ref('mart_funnel_by_origin')
+      - ref('mart_cohort_retention')
+    owner:
+      name: Ashok Reddy Bhimavarapu
+
+  - name: power_bi_dashboard
+    label: Power BI funnel and retention report
+    type: dashboard
+    maturity: medium
+    description: dashboard/olist_dashboard.pbix, fed by the CSV exports from scripts/export_marts.py.
+    depends_on:
+      - ref('fct_lead_funnel')
+      - ref('mart_funnel_by_origin')
+      - ref('mart_cohort_retention')
+    owner:
+      name: Ashok Reddy Bhimavarapu
+
+  - name: metrics_api
+    label: Metrics API and explorer
+    type: application
+    maturity: high
+    description: >
+      FastAPI service in api/ serving the semantic-layer metrics (pre-computed by scripts/build_metric_store.py)
+      and the seller history.
+    depends_on:
+      - ref('dim_sellers_history')
+      - ref('mart_funnel_by_origin')
+      - ref('dim_date')
+    owner:
+      name: Ashok Reddy Bhimavarapu
