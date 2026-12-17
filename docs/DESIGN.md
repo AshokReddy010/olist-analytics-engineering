@@ -1,4 +1,4 @@
-# Design document: Olist analytics platform v2
+# Design document: Olist analytics platform v3
 
 Author: Ashok Reddy Bhimavarapu · Status: implemented in v2.0.0 · Last updated: December 2026
 
@@ -76,6 +76,14 @@ CI rebuilds everything from zero on every push and pull request, runs the increm
 second time, validates the semantic layer, builds the serving database, runs the API tests and builds the Docker
 image. A merge to main publishes the image to GitHub Container Registry and deploys it. See
 [RUNBOOK.md](RUNBOOK.md).
+
+### 3.6 The app (v3)
+The v3 app turns the serving database into a product for people running the marketplace. The API is split into one
+router per area, all sharing one filter dependency, and the app's TypeScript types are generated from the API's
+OpenAPI spec so the two cannot drift silently (ADR 0004). Everything the app shows is either a semantic-layer metric
+or a query over the marts copied into the serving database; models (lead scoring, forecast, the delivery-to-review
+curve) are fitted at build time, so the API only reads. Integration tests reconcile the app's revenue and orders with
+the semantic layer, and Playwright checks every page and the main flows, including accessibility.
 
 ## 4. Risks and limits
 
