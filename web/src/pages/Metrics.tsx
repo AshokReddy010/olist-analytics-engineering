@@ -79,7 +79,7 @@ export default function Metrics() {
           </Panel>
           <Panel title="Generated SQL" sub="What MetricFlow compiles the definition to, against the dbt models."
             actions={d?.sql ? <button type="button" className="btn ghost" onClick={() => { navigator.clipboard?.writeText(String(d.sql)).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1500); }).catch(() => undefined); }}><Copy aria-hidden />{copied ? "Copied" : "Copy"}</button> : undefined}>
-            <Async q={detail} height={200}>{(x) => <pre className="sql">{String(x.sql ?? "No SQL recorded for this metric.")}</pre>}</Async>
+            <Async q={detail} height={200}>{(x) => <pre className="sql" tabIndex={0} aria-label="Generated SQL">{String(x.sql ?? "No SQL recorded for this metric.")}</pre>}</Async>
           </Panel>
         </div>
       </div>
