@@ -32,6 +32,7 @@ class LeadOptions(BaseModel):
     landing_pages: list[str] = Field(description="The 20 busiest landing pages; any other page scores as 'other'.")
     weekdays: list[str]
     model: dict
+    deciles: list[dict] = Field(description="Test-period leads by model decile: how many, and how many signed.")
 
 
 class LeadInput(BaseModel):
@@ -70,7 +71,9 @@ def options(db: ServingDB = Depends(get_db)) -> LeadOptions:
     info = json.loads(db.one("select info from lead_model_info")["info"])
     origins = [r["value"] for r in db.rows("select value from lead_model_weights where feature = 'origin' "
                                            "order by value")]
+    deciles = db.rows("select decile, leads, closed, closed / leads close_rate from lead_model_deciles order by decile")
     return LeadOptions(origins=origins, landing_pages=info["top_landing_pages"], weekdays=WEEKDAYS,
+                       deciles=[{**d, "close_rate": float(d["close_rate"])} for d in deciles],
                        model={k: info[k] for k in ("auc", "train_leads", "test_leads", "test_close_rate",
                                                    "trained_until", "tested_from")})
 

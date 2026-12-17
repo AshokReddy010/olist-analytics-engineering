@@ -745,6 +745,15 @@
       },
       "LeadOptions": {
         "properties": {
+          "deciles": {
+            "description": "Test-period leads by model decile: how many, and how many signed.",
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Deciles",
+            "type": "array"
+          },
           "landing_pages": {
             "description": "The 20 busiest landing pages; any other page scores as 'other'.",
             "items": {
@@ -777,7 +786,8 @@
           "origins",
           "landing_pages",
           "weekdays",
-          "model"
+          "model",
+          "deciles"
         ],
         "title": "LeadOptions",
         "type": "object"

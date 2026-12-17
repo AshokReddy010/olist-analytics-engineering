@@ -4,6 +4,7 @@ describe("format", () => {
   it("shows large amounts compactly and small ones exactly", () => {
     expect(money(15_684_000)).toBe("R$15.68M");
     expect(money(160.18)).toBe("R$160.18");
+    expect(money(63_984.99)).toBe("R$63.98K");
     expect(money(null)).toBe("–");
   });
   it("formats relative changes, rate differences and score differences differently", () => {

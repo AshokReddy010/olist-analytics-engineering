@@ -10,6 +10,10 @@ const Overview = lazy(() => import("@/pages/Overview"));
 const Sales = lazy(() => import("@/pages/Sales"));
 const Orders = lazy(() => import("@/pages/Orders"));
 const Delivery = lazy(() => import("@/pages/Delivery"));
+const Sellers = lazy(() => import("@/pages/Sellers"));
+const Customers = lazy(() => import("@/pages/Customers"));
+const Products = lazy(() => import("@/pages/Products"));
+const Reviews = lazy(() => import("@/pages/Reviews"));
 
 
 function NotFound() {
@@ -28,6 +32,10 @@ export default function App() {
                 <Route path="sales" element={<Sales />} />
                 <Route path="orders" element={<Orders />} />
                 <Route path="delivery" element={<Delivery />} />
+                <Route path="sellers" element={<Sellers />} />
+                <Route path="customers" element={<Customers />} />
+                <Route path="products" element={<Products />} />
+                <Route path="reviews" element={<Reviews />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
