@@ -1,0 +1,25 @@
+[sqlfluff]
+dialect = duckdb
+templater = dbt
+max_line_length = 120
+# House-style exclusions, each a deliberate choice:
+#   CP01-05  capitalisation: this project writes SQL in lower case
+#   ST06     column order: marts keep a business order (keys, attributes, measures) that contracts and docs follow
+#   AM04     select *: used on purpose where a mart passes an upstream model through (fct_orders), guarded by
+#            on_schema_change='fail' and contracts
+#   RF04     keywords as names: year, month and quarter are the right column names for a date dimension
+exclude_rules = CP01, CP02, CP03, CP04, CP05, ST06, AM04, RF04
+
+[sqlfluff:templater:dbt]
+project_dir = .
+profiles_dir = .
+
+[sqlfluff:indentation]
+tab_space_size = 4
+indent_unit = space
+
+[sqlfluff:rules:aliasing.length]
+min_alias_length = 1
+
+[sqlfluff:rules:references.qualification]
+ignore_words = qualify

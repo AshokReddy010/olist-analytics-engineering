@@ -8,5 +8,5 @@ select
 from {{ ref('stg_order_reviews') }}
 qualify row_number() over (
     partition by order_id
-    order by review_answered_at desc, review_id
+    order by review_answered_at desc, review_id asc
 ) = 1

@@ -6,7 +6,7 @@ select
     cast(won_date as timestamp) as won_at,
     business_segment,
     lead_type,
-    lead_behaviour_profile as lead_behaviour_profile,
+    lead_behaviour_profile,
     cast(has_company as boolean) as has_company,
     cast(has_gtin as boolean) as has_gtin,
     cast(average_stock as varchar) as average_stock,
