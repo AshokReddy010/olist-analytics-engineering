@@ -223,7 +223,10 @@ pre.sql { background: var(--navy-950); color: #d6e2ef; padding: var(--space-4); 
   .kpi:nth-child(odd) { border-left: 0; } .kpi:nth-child(n + 3) { border-top: 1px solid var(--line); }
 }
 @media (max-width: 960px) {
-  .shell { grid-template-columns: minmax(0, 1fr); }
+  .shell { grid-template-columns: minmax(0, 1fr); background: var(--bg); }
+  .topbar { align-items: center; }
+  .topbar > .filters { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .topbar > .filters .field { flex: none; }
   .sidebar { position: fixed; z-index: 70; left: 0; width: var(--sidebar-w); transform: translateX(-100%); transition: transform 0.2s; }
   .sidebar.open { transform: none; box-shadow: var(--shadow-pop); }
   .btn.menu-btn { display: inline-flex; }
