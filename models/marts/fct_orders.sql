@@ -21,10 +21,10 @@ with sequenced as (
 )
 
 select
-    *,
-    customer_order_number = 1 as is_first_order
+    sequenced.*,
+    sequenced.customer_order_number = 1 as is_first_order
 from sequenced
 
 {% if is_incremental() %}
-where purchased_at >= (select max(purchased_at) - interval 3 day from {{ this }})
+    where sequenced.purchased_at >= (select max(existing.purchased_at) - interval 3 day from {{ this }} as existing)
 {% endif %}

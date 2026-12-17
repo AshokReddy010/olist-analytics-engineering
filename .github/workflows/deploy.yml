@@ -1,0 +1,77 @@
+name: Deploy
+
+# On every push to main that passes CI: build the production image, publish it to GitHub Container Registry
+# (ghcr.io), then point the Hugging Face Space at the new image so the live demo updates.
+# The Space step runs only when the HF_TOKEN secret and the HF_SPACE variable are set (see docs/RUNBOOK.md).
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    outputs:
+      tag: ${{ steps.meta.outputs.tag }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - id: meta
+        run: |
+          owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          sha=$(git rev-parse --short HEAD)
+          echo "image=ghcr.io/${owner}/olist-metrics-api" >> "$GITHUB_OUTPUT"
+          echo "tag=${sha}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image }}:${{ steps.meta.outputs.tag }}
+            ${{ steps.meta.outputs.image }}:latest
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ steps.meta.outputs.tag }}
+            org.opencontainers.image.licenses=MIT
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  space:
+    needs: image
+    runs-on: ubuntu-latest
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_SPACE: ${{ vars.HF_SPACE }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Point the Space at the new image
+        if: env.HF_TOKEN != '' && env.HF_SPACE != ''
+        run: |
+          owner=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          git clone "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" space
+          cp deploy/huggingface-space/README.md space/README.md
+          sed "s#__IMAGE__#ghcr.io/${owner}/olist-metrics-api:${{ needs.image.outputs.tag }}#" \
+            deploy/huggingface-space/Dockerfile > space/Dockerfile
+          cd space
+          git config user.name "github-actions" && git config user.email "actions@users.noreply.github.com"
+          git add README.md Dockerfile
+          git diff --cached --quiet || git commit -m "Deploy ${{ needs.image.outputs.tag }}"
+          git push
+      - name: Space not configured
+        if: env.HF_TOKEN == '' || env.HF_SPACE == ''
+        run: echo "::notice::Image published; set HF_TOKEN (secret) and HF_SPACE (variable) to deploy the live demo."

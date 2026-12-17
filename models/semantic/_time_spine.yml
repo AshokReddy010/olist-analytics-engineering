@@ -1,0 +1,39 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: One row per calendar day (2016-2019). The conformed date dimension and the semantic layer's time spine.
+    time_spine:
+      standard_granularity_column: date_day
+    config:
+      contract:
+        enforced: true
+    columns:
+      - name: date_day
+        data_type: date
+        granularity: day
+        description: Primary key.
+        constraints:
+          - type: not_null
+        data_tests: [unique, not_null]
+      - name: date_key
+        data_type: integer
+        description: The date as YYYYMMDD, for tools that prefer integer keys.
+      - name: year
+        data_type: bigint
+      - name: quarter
+        data_type: bigint
+      - name: month
+        data_type: bigint
+      - name: month_name
+        data_type: varchar
+      - name: week_start
+        data_type: date
+      - name: month_start
+        data_type: date
+      - name: iso_day_of_week
+        data_type: bigint
+      - name: day_name
+        data_type: varchar
+      - name: is_weekend
+        data_type: boolean

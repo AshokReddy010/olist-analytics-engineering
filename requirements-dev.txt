@@ -1,0 +1,10 @@
+# Everything for local development and CI: the warehouse, the semantic layer, the API, tests and linters.
+-r requirements.txt
+-r requirements-api.txt
+dbt-metricflow[dbt-duckdb]==0.16.0
+pytest==9.2.0
+httpx==0.29.0
+ruff==0.17.7
+sqlfluff==4.6.1
+sqlfluff-templater-dbt==4.6.1
+pre-commit>=4.0

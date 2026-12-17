@@ -1,0 +1,90 @@
+# dbt unit tests: each one feeds a model a few hand-written rows and checks the exact output.
+# They test the model's logic, not the data, so they run before any data is built (dbt build runs them first).
+unit_tests:
+  - name: lead_funnel_tracks_close_and_activation
+    description: >
+      A lead that never closed has no close date and is not activated; a lead that closed but never sold is
+      closed and not activated; a lead that closed and sold is both, with days counted from first contact.
+      A missing origin becomes 'unknown'.
+    model: fct_lead_funnel
+    given:
+      - input: ref('stg_leads')
+        rows:
+          - {lead_id: L1, first_contact_date: 2018-01-01, origin: social}
+          - {lead_id: L2, first_contact_date: 2018-01-01, origin: null}
+          - {lead_id: L3, first_contact_date: 2018-01-10, origin: paid_search}
+      - input: ref('stg_closed_deals')
+        rows:
+          - {lead_id: L2, seller_id: S2, won_at: "2018-01-15 10:00:00"}
+          - {lead_id: L3, seller_id: S3, won_at: "2018-01-20 09:00:00"}
+      - input: ref('int_seller_sales')
+        rows:
+          - {seller_id: S3, first_sale_at: "2018-02-01 12:00:00", order_count: 4, revenue: 250.0}
+    expect:
+      rows:
+        - {lead_id: L1, origin: social, is_closed: false, days_to_close: null, is_activated: false,
+           days_to_first_sale: null, seller_order_count: 0, seller_revenue: 0}
+        - {lead_id: L2, origin: unknown, is_closed: true, days_to_close: 14, is_activated: false,
+           days_to_first_sale: null, seller_order_count: 0, seller_revenue: 0}
+        - {lead_id: L3, origin: paid_search, is_closed: true, days_to_close: 10, is_activated: true,
+           days_to_first_sale: 12, seller_order_count: 4, seller_revenue: 250.0}
+
+  - name: customers_cancelled_orders_do_not_make_a_repeat_customer
+    description: >
+      A person with one real order and one cancelled order is not a repeat customer, and the cancelled order's
+      value is not in their lifetime value. Two real orders make a repeat customer.
+    model: dim_customers
+    given:
+      - input: ref('int_orders_enriched')
+        rows:
+          - {customer_unique_id: A, purchased_at: "2017-03-05 10:00:00", is_cancelled: false, order_value: 100.0}
+          - {customer_unique_id: A, purchased_at: "2017-04-01 10:00:00", is_cancelled: true, order_value: 80.0}
+          - {customer_unique_id: B, purchased_at: "2017-03-01 10:00:00", is_cancelled: false, order_value: 50.0}
+          - {customer_unique_id: B, purchased_at: "2017-06-01 10:00:00", is_cancelled: false, order_value: 70.0}
+    expect:
+      rows:
+        - {customer_unique_id: A, order_count: 1, cancelled_order_count: 1, lifetime_value: 100.0,
+           is_repeat_customer: false, cohort_month: 2017-03-01}
+        - {customer_unique_id: B, order_count: 2, cancelled_order_count: 0, lifetime_value: 120.0,
+           is_repeat_customer: true, cohort_month: 2017-03-01}
+
+  - name: seller_history_first_version_starts_in_1900
+    description: >
+      The first version of a seller is valid from 1900 so older sales still join; later versions start when the
+      change took effect; only the open-ended version is current.
+    model: dim_sellers_history
+    given:
+      - input: ref('snap_sellers')
+        rows:
+          - {seller_id: S1, city: campinas, state: SP, dbt_valid_from: "2016-01-01 00:00:00",
+             dbt_valid_to: "2017-06-01 00:00:00"}
+          - {seller_id: S1, city: curitiba, state: PR, dbt_valid_from: "2017-06-01 00:00:00",
+             dbt_valid_to: "9999-12-31 00:00:00"}
+    expect:
+      rows:
+        - {seller_id: S1, seller_state: SP, version: 1, valid_from: "1900-01-01 00:00:00",
+           valid_to: "2017-06-01 00:00:00", is_current: false}
+        - {seller_id: S1, seller_state: PR, version: 2, valid_from: "2017-06-01 00:00:00",
+           valid_to: "9999-12-31 00:00:00", is_current: true}
+
+  - name: orders_incremental_reprocesses_only_the_last_three_days
+    description: >
+      On an incremental run, only orders from the 3 days before the latest order already loaded are reprocessed,
+      so late status changes are picked up without rebuilding the whole table.
+    model: fct_orders
+    overrides:
+      macros:
+        is_incremental: true
+    given:
+      - input: this
+        rows:
+          - {order_id: O1, customer_unique_id: A, purchased_at: "2018-08-10 12:00:00"}
+      - input: ref('int_orders_enriched')
+        rows:
+          - {order_id: O0, customer_unique_id: A, purchased_at: "2018-08-01 12:00:00"}
+          - {order_id: O1, customer_unique_id: A, purchased_at: "2018-08-10 12:00:00"}
+          - {order_id: O2, customer_unique_id: B, purchased_at: "2018-08-08 09:00:00"}
+    expect:
+      rows:
+        - {order_id: O1, customer_order_number: 2, is_first_order: false}
+        - {order_id: O2, customer_order_number: 1, is_first_order: true}
