@@ -17,7 +17,7 @@ are modelled with dbt into a tested star schema in DuckDB, metrics are defined o
 | History | A dbt snapshot and a type 2 slowly changing dimension; sales join the seller version valid on the order date |
 | Quality | 94 data tests, 4 unit tests, enforced model contracts, a custom reconciliation test, SQL and Python linting |
 | Metrics | 13 business metrics in the dbt semantic layer (simple, ratio, cumulative and month-over-month) |
-| Serving | FastAPI service with a typed OpenAPI contract, 16 API tests, a read-only DuckDB serving database |
+| Serving | FastAPI service with a typed OpenAPI contract, 17 API tests, a read-only DuckDB serving database |
 | Delivery | GitHub Actions: lint, build and test, Docker image, publish to GitHub Container Registry, deploy to Hugging Face |
 
 ## Architecture
@@ -135,7 +135,7 @@ snapshots the seller table after each batch, the way a nightly `dbt snapshot` wo
 | Reconciliation (of the 94) | 3 | item prices reconcile to source; items plus freight reconcile to order value per month (custom generic test `reconciles_to`) |
 | Unit tests | 4 | funnel flags, the repeat-customer rule, SCD2 validity, the incremental 3-day lookback |
 | Contracts | 3 models | `dim_customers`, `mart_funnel_by_origin`, `dim_date`: names and types enforced at build time |
-| API tests | 16 | status codes, response shapes, filtering, validation, caching headers, and checks against the real build |
+| API tests | 17 | status codes, response shapes, filtering, validation, caching headers, and checks against the real build |
 
 Three tests are set to warn rather than fail, because they describe real problems in the source data that are worth
 reporting, not hiding:

@@ -40,6 +40,7 @@ from .settings import Settings
 
 log = logging.getLogger("olist.api")
 STATIC = Path(__file__).parent / "static"
+VOLUME_METRIC = {"orders": "orders", "leads": "leads"}   # what "largest group" means for each semantic model
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
@@ -144,11 +145,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         if dimension:
             if keep:
                 by = {k: v for k, v in by.items() if k in keep}
-            else:          # the 8 largest groups by their total, so a chart stays readable
-                size = {k: sum(abs(p.value or 0) for p in v) for k, v in by.items()}
-                by = {k: by[k] for k in sorted(by, key=lambda k: -size[k])[:8]}
+            else:          # the 8 largest groups, so a chart stays readable
+                by = {k: by[k] for k in largest_groups(request, m["semantic_model"], name, grain, dimension, by)}
         return MetricValues(metric=name, label=m["label"], grain=grain, dimension=dimension,
                             series=[Series(dimension_value=k, points=v) for k, v in by.items()])
+
+    def largest_groups(request: Request, model: str, name: str, grain: str, dimension: str,
+                       by: dict[str, list[Point]]) -> list[str]:
+        """The 8 groups with the most volume (orders or leads), not the largest metric values: for a rate, summing
+        the rate would favour tiny groups with a few lucky periods."""
+        volume = VOLUME_METRIC.get(model, name)
+        rows = db(request).rows("select dimension_value, sum(value) total from metric_values where metric = ? "
+                                "and grain = ? and dimension = ? group by 1", [volume, grain, dimension])
+        size = {r["dimension_value"]: r["total"] or 0 for r in rows}
+        if not size:
+            size = {k: sum(abs(p.value or 0) for p in v) for k, v in by.items()}
+        return sorted(by, key=lambda k: -size.get(k, 0))[:8]
 
     @app.get("/api/sellers/changed", response_model=Page, tags=["sellers"])
     def changed_sellers(request: Request, limit: int = Query(20, ge=1, le=settings.max_page_size),

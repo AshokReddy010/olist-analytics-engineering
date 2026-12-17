@@ -67,7 +67,7 @@ and committed as `seeds/seller_changes.csv`). This is stated everywhere the data
 | a column is renamed or retyped under a consumer | enforced contracts on the marts the API and Power BI read; `on_schema_change: fail` |
 | overlapping or missing history | `mutually_exclusive_ranges` (no overlaps, no gaps) per seller |
 | a metric definition stops matching the warehouse | `mf validate-configs` in CI |
-| the API's public shape changes | Pydantic response models and 16 contract tests |
+| the API's public shape changes | Pydantic response models and 17 contract tests |
 | style drift | sqlfluff (dbt templater) and ruff in CI and pre-commit |
 
 ### 3.5 Operations
