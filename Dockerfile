@@ -1,6 +1,14 @@
 # syntax=docker/dockerfile:1.7
-# Two stages: `build` runs the whole pipeline (dbt seed/snapshot/build, unit tests, semantic layer) and produces
-# the read-only serving database; `runtime` is a slim image with only the API, its static files and that database.
+# Three stages: `web` builds the React app; `build` runs the whole pipeline (dbt seed/snapshot/build, unit tests,
+# semantic layer) and produces the read-only serving database; `runtime` is a slim image with only the API, the
+# built app and that database.
+
+FROM node:22-slim AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web/ ./
+RUN npm run build
 
 FROM python:3.12-slim AS build
 WORKDIR /app
@@ -16,11 +24,12 @@ RUN dbt deps \
 FROM python:3.12-slim AS runtime
 WORKDIR /app
 ENV PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
-    OLIST_SERVING_DB=/app/serving/olist_serving.duckdb PORT=7860
+    OLIST_SERVING_DB=/app/serving/olist_serving.duckdb OLIST_STATIC_DIR=/app/web PORT=7860
 COPY requirements-api.txt ./
 RUN pip install -r requirements-api.txt && useradd --create-home --uid 1000 app
 COPY --chown=app:app api ./api
 COPY --from=build --chown=app:app /app/serving/olist_serving.duckdb ./serving/olist_serving.duckdb
+COPY --from=web --chown=app:app /web/dist ./web
 USER app
 EXPOSE 7860
 HEALTHCHECK --interval=30s --timeout=3s --start-period=10s \

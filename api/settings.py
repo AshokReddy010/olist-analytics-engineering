@@ -15,7 +15,7 @@ class Settings:
     cors_origins: tuple[str, ...] = field(default_factory=lambda: tuple(
         o.strip() for o in os.environ.get("OLIST_CORS_ORIGINS", "*").split(",") if o.strip()))
     cache_seconds: int = field(default_factory=lambda: int(os.environ.get("OLIST_CACHE_SECONDS", "300")))
-    # The built web app (web/dist from `npm run build`); the Docker image copies it to api/static.
+    # The built web app: web/dist after `npm run build`; the Docker image copies it to /app/web.
     static_dir: Path = field(default_factory=lambda: Path(os.environ.get(
         "OLIST_STATIC_DIR", ROOT / "web" / "dist" if (ROOT / "web" / "dist" / "index.html").exists()
         else ROOT / "api" / "static")))
