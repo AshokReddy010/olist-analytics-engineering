@@ -58,15 +58,16 @@ def timeseries(grain: Grain = "month", by: By = "none", top: int = Query(6, ge=1
                if by == "category" else REVENUE)
     orders = "count(distinct case when not o.is_cancelled then o.order_id end)" if by == "category" \
         else f"sum({VALID_ORDER})"
-    keep = ""
+    label = group
     if by != "none":
-        keep = f"""and {group} in (select g from (select {group} g, sum({revenue}) r from orders o {join}
-                   where {where} group by 1 order by r desc limit {int(top)}))"""
+        # the top groups by revenue keep their name; everything else is summed as "other" so the stack adds up
+        label = f"""case when {group} in (select g from (select {group} g, sum({revenue}) r from orders o {join}
+                   where {where} group by 1 order by r desc limit {int(top)})) then {group} else 'other' end"""
         params = params + params
     rows = db.rows(f"""
-        select cast(date_trunc('{grain}', o.purchase_date) as date) period, {group} "group",
+        select cast(date_trunc('{grain}', o.purchase_date) as date) period, {label} "group",
                sum({revenue}) revenue, {orders} orders
-        from orders o {join} where {where} {keep} group by 1, 2 order by 1, 2""", params)
+        from orders o {join} where {where} group by 1, 2 order by 1, 2""", params)
     return [SalesPoint(period=r["period"], group=str(r["group"]), revenue=float(r["revenue"] or 0),
                        orders=int(r["orders"] or 0)) for r in rows]
 

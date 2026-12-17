@@ -54,7 +54,7 @@ def test_trend_and_alerts(c):
 
 def test_sales_timeseries_breakdown_and_compare(c):
     ts = ok(c, "/api/sales/timeseries", grain="quarter", by="state", top=3)
-    assert {p["group"] for p in ts} <= {"SP", "RJ", "MG"} and len({p["group"] for p in ts}) == 3
+    assert {p["group"] for p in ts} == {"SP", "RJ", "MG", "other"}
     br = ok(c, "/api/sales/breakdown", by="payment_type")
     assert br[0]["group"] == "credit_card" and sum(b["share"] for b in br) == pytest.approx(1, abs=1e-9)
     cmp = ok(c, "/api/sales/compare", a_start="2017-01-01", a_end="2017-06-30", b_start="2018-01-01",
@@ -222,3 +222,10 @@ def test_kpis_say_when_there_is_no_fair_comparison(c):
     assert full["comparable"] is False and all(k["change"] is None for k in full["kpis"])
     half = ok(c, "/api/overview/kpis", start="2018-01-01", end="2018-06-30")
     assert half["comparable"] is True
+
+
+def test_split_series_add_up_to_the_total(c):
+    total = sum(p["revenue"] for p in ok(c, "/api/sales/timeseries", grain="quarter"))
+    by_state = ok(c, "/api/sales/timeseries", grain="quarter", by="state", top=3)
+    assert "other" in {p["group"] for p in by_state}
+    assert sum(p["revenue"] for p in by_state) == pytest.approx(total)
