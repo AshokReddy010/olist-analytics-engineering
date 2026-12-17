@@ -85,7 +85,8 @@ test("every sidebar link, the theme toggle and the 404 page", async ({ page }) =
 test("Ctrl+K: keyboard navigation, order ids, states, metrics and nonsense", async ({ page }) => {
   await open(page, "/orders");
   const firstId = (await page.locator("td .mono-id").first().textContent())!.slice(0, 8);
-  for (const term of [firstId, "rj", "revenue", "health", "zzzz", "'; drop table", "%", "ã"]) {
+  // Injection-style text is covered by the API tests; on the hosted site Cloudflare blocks it before the app (403).
+  for (const term of [firstId, "rj", "revenue", "health", "zzzz", "%", "ã"]) {
     await page.keyboard.press("Control+k");
     const box = page.getByRole("combobox", { name: "Search" });
     await box.fill(term);
