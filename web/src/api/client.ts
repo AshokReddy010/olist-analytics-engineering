@@ -14,6 +14,7 @@ export class ApiError extends Error {
  * file instead of the server. That lets the same build run as a static preview with no backend.
  */
 let snapshot: Promise<Record<string, unknown>> | null = null;
+export const SNAPSHOT_GAP = "The preview includes every filter on its own, over the preset periods. Combinations of filters and custom dates work in the live app.";
 const snapshotUrl = typeof document !== "undefined"
   ? (document.querySelector<HTMLMetaElement>('meta[name="olist-snapshot"]')?.content ?? document.documentElement.dataset.snapshot)
   : undefined;
@@ -24,13 +25,30 @@ export function snapshotKey(url: URL): string {
   return url.pathname.replace(/^.*\/api\//, "/api/") + (query ? `?${query}` : "");
 }
 
+/** Loads the recording: plain JSON, gzip (starts with 0x1f 0x8b), or gzip written as base64 text. */
+async function loadSnapshot(url: string): Promise<Record<string, unknown>> {
+  let bytes = new Uint8Array(await (await fetch(url)).arrayBuffer());
+  if (bytes[0] !== 0x7b && bytes[0] !== 0x1f) {
+    const b64 = new TextDecoder().decode(bytes).trim();
+    bytes = Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  }
+  let text: string;
+  if (bytes[0] === 0x1f && bytes[1] === 0x8b) {
+    const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
+    text = await new Response(stream).text();
+  } else {
+    text = new TextDecoder().decode(bytes);
+  }
+  return JSON.parse(text) as Record<string, unknown>;
+}
+
 async function snapshotFetch(input: Request): Promise<Response> {
-  snapshot ??= fetch(snapshotUrl!).then((r) => r.json() as Promise<Record<string, unknown>>);
+  snapshot ??= loadSnapshot(snapshotUrl!);
   const data = await snapshot;
   const url = new URL(input.url);
   const key = input.method === "POST" ? `POST ${snapshotKey(url)} ${await input.text()}` : snapshotKey(url);
   if (key in data) return new Response(JSON.stringify(data[key]), { headers: { "content-type": "application/json" } });
-  return new Response(JSON.stringify({ detail: "This view is not part of the static preview. Run the app to see it." }),
+  return new Response(JSON.stringify({ detail: SNAPSHOT_GAP }),
     { status: 404, headers: { "content-type": "application/json" } });
 }
 
