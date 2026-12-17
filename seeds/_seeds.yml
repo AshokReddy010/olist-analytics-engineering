@@ -1,0 +1,21 @@
+version: 2
+
+seeds:
+  - name: seller_changes
+    description: >
+      SIMULATED change feed for sellers (scripts/simulate_seller_changes.py): 3% of sellers relocate in each of two
+      dated batches. The public data has no history, so this exists only to exercise the SCD2 snapshot.
+    config:
+      column_types:
+        seller_id: varchar
+        seller_city: varchar
+        seller_state: varchar
+        effective_at: timestamp
+        batch: integer
+    columns:
+      - name: seller_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_sellers')
+                field: seller_id
