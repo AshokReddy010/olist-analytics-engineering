@@ -1,0 +1,14 @@
+# Local run of the production image: docker compose up --build, then open http://localhost:7860
+services:
+  api:
+    build: .
+    image: olist-metrics-api:local
+    ports:
+      - "7860:7860"
+    environment:
+      OLIST_CORS_ORIGINS: "*"
+      OLIST_CACHE_SECONDS: "300"
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp

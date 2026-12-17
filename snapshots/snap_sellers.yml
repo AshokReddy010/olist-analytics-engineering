@@ -1,0 +1,12 @@
+snapshots:
+  - name: snap_sellers
+    description: >
+      Type 2 history of each seller's location. A new row is written whenever a seller's profile changes; the old
+      row is closed by setting dbt_valid_to. Timestamp strategy on updated_at, so validity follows the date the
+      change took effect, not the date the snapshot ran.
+    relation: ref('stg_seller_profile')
+    config:
+      unique_key: seller_id
+      strategy: timestamp
+      updated_at: updated_at
+      dbt_valid_to_current: "cast('9999-12-31' as timestamp)"

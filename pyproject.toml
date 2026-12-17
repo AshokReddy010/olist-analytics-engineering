@@ -1,0 +1,20 @@
+[project]
+name = "olist-analytics-engineering"
+version = "2.0.0"
+description = "dbt + DuckDB analytics engineering on the Olist datasets, with a semantic layer and a metrics API."
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Ashok Reddy Bhimavarapu" }]
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["dbt_packages", "target", ".venv"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["B008"]   # FastAPI declares parameters with Query()/Path() defaults by design
+
+[tool.pytest.ini_options]
+testpaths = ["api/tests"]
+filterwarnings = ["ignore::DeprecationWarning"]

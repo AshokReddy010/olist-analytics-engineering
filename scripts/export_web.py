@@ -82,11 +82,13 @@ def main():
     pay = rows(con, f"""
         select main_payment_type as type, count(*) orders, avg(max_installments) avg_installments,
                sum(payment_total) paid from fct_orders
-        where purchase_month between '{FIRST}' and '{LAST}' and main_payment_type is not null group by 1 order by 2 desc""")
+        where purchase_month between '{FIRST}' and '{LAST}' and main_payment_type is not null
+        group by 1 order by 2 desc""")
     con.close()
 
     scores = pd.read_csv(ROOT / "analysis" / "lead_scores_test_period.csv")
-    scores["decile"] = pd.qcut(scores["score"].rank(method="first", ascending=False), 10, labels=range(1, 11)).astype(int)
+    rank = scores["score"].rank(method="first", ascending=False)
+    scores["decile"] = pd.qcut(rank, 10, labels=range(1, 11)).astype(int)
     deciles = scores.groupby("decile").agg(leads=("target", "size"), closed=("target", "sum")).reset_index()
     deciles["close_rate"] = (deciles["closed"] / deciles["leads"]).round(6)
     lead = {"base_rate": float(scores["target"].mean()), "deciles": deciles.to_dict("records")}
