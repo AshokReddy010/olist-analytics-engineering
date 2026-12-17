@@ -2,7 +2,9 @@
 -- One row per cohort and month offset: how many of that cohort ordered again N months later.
 with customers as (
 
-    select customer_unique_id, cohort_month
+    select
+        customer_unique_id,
+        cohort_month
     from {{ ref('dim_customers') }}
     where cohort_month is not null
 
@@ -23,7 +25,9 @@ activity as (
 
 cohort_sizes as (
 
-    select cohort_month, count(*) as cohort_size
+    select
+        cohort_month,
+        count(*) as cohort_size
     from customers
     group by cohort_month
 
