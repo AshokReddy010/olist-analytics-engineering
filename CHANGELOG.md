@@ -3,6 +3,20 @@
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [3.1.0] - 2026-12-17
+
+### Added
+- Live demo on Render's free tier, redeployed by the deploy workflow on every merge to `main`.
+- 16 Playwright tests that exercise every control on every page; an API test that runs every state, category and
+  payment value on every filtered endpoint.
+- README: live links, a screenshot tour, and a testing and quality-gates section.
+
+### Fixed
+- The "Needs attention" seller alert now counts only the sellers behind the filtered orders.
+- The overview says when no orders match, and its description names the payment filter.
+- A reversed date range is rejected by the API with a clear message; the app's date pickers cannot be set backwards,
+  and links with reversed dates or a lower-case state are read as meant.
+
 ## [3.0.0] - 2026-12-17
 
 ### Added

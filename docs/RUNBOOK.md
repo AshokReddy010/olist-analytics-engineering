@@ -34,6 +34,8 @@ Configuration (environment variables):
 
 ## Deploy
 
+Live demo: https://olist-analytics-engineering.onrender.com (Render free web service, Oregon).
+
 Every push to `main` that passes CI runs `.github/workflows/deploy.yml`:
 
 1. builds the image (the build stage runs the whole pipeline) and pushes it to

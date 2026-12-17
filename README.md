@@ -10,9 +10,16 @@ app for running the marketplace: sales, orders, delivery, sellers, customers, pr
 with a live lead-scoring model, a forecast and what-if, the metrics catalog and the data-quality results. A static
 dashboard and a Power BI report read the same marts.
 
-**▶ [Static dashboard](https://ashokreddy010.github.io/olist-analytics-engineering/)** ·
+**▶ [Live app](https://olist-analytics-engineering.onrender.com)** ·
+[API docs](https://olist-analytics-engineering.onrender.com/docs) ·
+[Static dashboard](https://ashokreddy010.github.io/olist-analytics-engineering/) ·
 [dbt docs and lineage](https://ashokreddy010.github.io/olist-analytics-engineering/dbt-docs.html) ·
 [Design document](docs/DESIGN.md) · [Runbook](docs/RUNBOOK.md)
+
+> The live app runs on Render's free tier: after 15 minutes without visitors the first page load takes about a
+> minute while the server wakes up.
+
+![Olist Marketplace Intelligence: the overview page](docs/images/overview.png)
 
 | | |
 |:--|:--|
@@ -20,9 +27,9 @@ dashboard and a Power BI report read the same marts.
 | History | A dbt snapshot and a type 2 slowly changing dimension; sales join the seller version valid on the order date |
 | Quality | 112 data tests, 4 unit tests, enforced model contracts, a custom reconciliation test, SQL, Python and TypeScript linting |
 | Metrics | 13 business metrics in the dbt semantic layer (simple, ratio, cumulative and month-over-month) |
-| Serving | FastAPI with 40 typed endpoints in 13 routers and shared global filters, 36 API tests, a read-only DuckDB serving database |
-| App | React 19, strict TypeScript with types generated from the OpenAPI spec, TanStack Query and Table, ECharts; 32 Playwright end-to-end and axe accessibility tests |
-| Delivery | GitHub Actions: lint, build and test, Docker image, publish to GitHub Container Registry, deploy to Render |
+| Serving | FastAPI with 40 typed endpoints in 13 routers and shared global filters, 38 API tests, a read-only DuckDB serving database |
+| App | React 19, strict TypeScript with types generated from the OpenAPI spec, TanStack Query and Table, ECharts; 48 Playwright end-to-end and axe accessibility tests |
+| Delivery | GitHub Actions: lint, build and test, end-to-end tests, Docker image, publish to GitHub Container Registry, deploy to Render on every merge |
 
 ## Architecture
 
@@ -39,8 +46,9 @@ flowchart LR
     sem --> store[build_metric_store.py]
     marts --> store
     store --> serving[(serving DuckDB<br/>read-only)]
-    serving --> api[FastAPI<br/>/api/...]
-    api --> ui[Metrics explorer]
+    serving --> api[FastAPI<br/>40 endpoints]
+    api --> ui[React app<br/>13 pages]
+    ui --> render[Render<br/>live demo]
     marts --> web[Static dashboard]
     marts --> pbi[Power BI]
 ```
@@ -48,6 +56,43 @@ flowchart LR
 The warehouse and the API are deliberately separate. The pipeline writes one small read-only file; the API only ever
 reads it, so it needs no dbt, no warehouse credentials and no MetricFlow at run time. See
 [docs/DESIGN.md](docs/DESIGN.md) for the reasoning and the trade-offs, and [docs/adr](docs/adr) for each decision.
+
+## A tour of the app
+
+| | |
+|:--|:--|
+| ![Delivery](docs/images/delivery.png) | ![Order detail](docs/images/order-detail.png) |
+| **Delivery** (dark theme): days to deliver by state on a Brazil tile map (click a state to filter every page) and a seller-to-customer route matrix. | **Order detail**: the delivery timeline against the promised date, the items and their sellers, and the customer's review. |
+| ![Sellers](docs/images/sellers.png) | ![Customers](docs/images/customers.png) |
+| **Seller scorecard**: every seller against four marketplace standards, with drill-down, side-by-side compare and the SCD2 profile history. | **Customers**: RFM segments with a recommended action each, cohort retention, and new against returning buyers. |
+| ![Lead scoring](docs/images/lead-scoring.png) | ![Forecast](docs/images/forecast.png) |
+| **Seller acquisition**: the funnel by channel and a lead-scoring model served live, with its lift on leads it never saw. | **Forecast and what-if**: a damped-trend revenue forecast with its back-tested error, and a slider for faster or slower delivery. |
+| ![Metrics catalog](docs/images/metrics-catalog.png) | ![Data quality](docs/images/data-quality.png) |
+| **Metrics catalog**: each semantic-layer metric with its definition, values at any grain and split, and the SQL MetricFlow generated. | **Data quality**: the results of the dbt build behind the data, the model catalog and an interactive lineage graph. |
+
+Every page responds to the same global filters (period, customer state, product category, payment type), which live
+in the URL so any view can be shared. Ctrl+K searches orders, sellers, customers, products, categories, states and
+metrics. The app works on phones too:
+
+<img src="docs/images/phone.png" alt="The delivery page on a phone" width="260">
+
+## Testing and quality gates
+
+Every pull request and every merge to `main` runs all of this in GitHub Actions; nothing deploys unless it passes.
+
+| Layer | What runs | Count |
+|:--|:--|--:|
+| Data | dbt data tests (keys, relationships, ranges, SCD2 validity, reconciliations) and unit tests, on a full rebuild that replays the seller history | 112 + 4 |
+| Contracts | enforced dbt model contracts; the semantic layer validated against the warehouse | 3 models |
+| API | contract and integration tests against the real build: revenue and orders reconcile exactly to the semantic layer, split series add up to totals, filters narrow, sorts sort, every state, category and payment value works on every filtered endpoint | 38 |
+| Types | the app's TypeScript types are regenerated from the API's OpenAPI spec and must match what is committed | 1 check |
+| App | ESLint, strict `tsc`, Vitest unit tests | 7 |
+| End to end | Playwright on desktop and phone: every page loads with data and no errors, axe finds no serious accessibility issues, and every control on every page is exercised (filters, search, sorting, paging, drawers, compare, map, scoring form, slider, exports) | 48 |
+| Image | the production image is built, started read-only as a non-root user, and checked over HTTP | 1 |
+
+Before release the live site was also checked directly: 3,825 requests covering every filter value and 150 random
+combinations (no failures, median 0.40 s on the free instance), more than 3,000 deliberately malformed inputs (none
+caused a server error), and the full Playwright suite against the deployed URL.
 
 ## What it answers
 
@@ -135,11 +180,11 @@ snapshots the seller table after each batch, the way a nightly `dbt snapshot` wo
 
 | Kind | Count | Examples |
 |:--|--:|:--|
-| Data tests | 94 | keys, relationships, accepted values and ranges, SCD2 ranges with no overlaps or gaps |
-| Reconciliation (of the 94) | 3 | item prices reconcile to source; items plus freight reconcile to order value per month (custom generic test `reconciles_to`) |
+| Data tests | 112 | keys, relationships, accepted values and ranges, SCD2 ranges with no overlaps or gaps |
+| Reconciliation (of the 112) | 4 | item prices reconcile to source; items plus freight reconcile to order value per month (custom generic test `reconciles_to`) |
 | Unit tests | 4 | funnel flags, the repeat-customer rule, SCD2 validity, the incremental 3-day lookback |
 | Contracts | 3 models | `dim_customers`, `mart_funnel_by_origin`, `dim_date`: names and types enforced at build time |
-| API tests | 17 | status codes, response shapes, filtering, validation, caching headers, and checks against the real build |
+| API tests | 38 | status codes, response shapes, filtering, validation, caching headers, and checks against the real build |
 
 Three tests are set to warn rather than fail, because they describe real problems in the source data that are worth
 reporting, not hiding:
