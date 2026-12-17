@@ -14,7 +14,10 @@ import duckdb
 
 class ServingDB:
     REQUIRED: ClassVar[frozenset[str]] = frozenset(
-        {"metric_values", "metric_definitions", "seller_history", "sellers", "funnel_by_origin", "build_info"})
+        {"metric_values", "metric_definitions", "seller_history", "sellers", "funnel_by_origin", "build_info",
+         "orders", "order_items", "customers", "seller_scorecard", "products", "reviews", "cohort_retention",
+         "lead_funnel", "delivery_review_curve", "lead_model_weights", "lead_model_deciles", "lead_model_info",
+         "revenue_forecast", "forecast_info", "test_results", "catalog_models", "lineage_edges"})
 
     def __init__(self, path: Path):
         if not Path(path).exists():
@@ -34,6 +37,10 @@ class ServingDB:
             return [dict(zip(cols, r, strict=True)) for r in res.fetchall()]
         finally:
             cur.close()
+
+    def one(self, sql: str, params: list[Any] | None = None) -> dict[str, Any]:
+        found = self.rows(sql, params)
+        return found[0] if found else {}
 
     def close(self) -> None:
         self._con.close()
