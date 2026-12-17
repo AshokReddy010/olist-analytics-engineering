@@ -1,0 +1,162 @@
+version: 2
+
+semantic_models:
+  - name: orders
+    description: One row per order (fct_orders). Revenue counts items plus freight and excludes cancelled orders.
+    model: ref('fct_orders')
+    defaults:
+      agg_time_dimension: purchase_date
+    entities:
+      - name: order
+        type: primary
+        expr: order_id
+      - name: customer
+        type: foreign
+        expr: customer_unique_id
+    dimensions:
+      - name: purchase_date
+        type: time
+        type_params:
+          time_granularity: day
+      - name: order_status
+        type: categorical
+      - name: customer_state
+        type: categorical
+      - name: main_payment_type
+        type: categorical
+      - name: is_first_order
+        type: categorical
+    measures:
+      - name: order_count
+        description: All orders, including cancelled ones.
+        agg: count
+        expr: order_id
+      - name: valid_order_count
+        description: Orders that were not cancelled or unavailable.
+        agg: sum
+        expr: case when not is_cancelled then 1 else 0 end
+      - name: revenue_total
+        description: Items plus freight on orders that were not cancelled, in BRL.
+        agg: sum
+        expr: case when not is_cancelled then order_value else 0 end
+      - name: ordering_customers
+        agg: count_distinct
+        expr: customer_unique_id
+      - name: delivered_order_count
+        agg: sum
+        expr: case when is_delivered and delivered_at is not null then 1 else 0 end
+      - name: late_order_count
+        agg: sum
+        expr: case when is_late then 1 else 0 end
+      - name: review_score_total
+        agg: sum
+        expr: review_score
+      - name: reviewed_order_count
+        agg: sum
+        expr: case when review_score is not null then 1 else 0 end
+
+  - name: customers
+    description: One row per person (dim_customers).
+    model: ref('dim_customers')
+    entities:
+      - name: customer
+        type: primary
+        expr: customer_unique_id
+    dimensions:
+      - name: cohort_month
+        type: time
+        type_params:
+          time_granularity: month
+      - name: is_repeat_customer
+        type: categorical
+
+metrics:
+  - name: revenue
+    label: Revenue (BRL)
+    description: Items plus freight on orders that were not cancelled.
+    type: simple
+    type_params:
+      measure: revenue_total
+
+  - name: orders
+    label: Orders
+    description: Orders placed, excluding cancelled and unavailable ones.
+    type: simple
+    type_params:
+      measure: valid_order_count
+
+  - name: customers_ordering
+    label: Ordering customers
+    description: Distinct people who placed at least one order in the period.
+    type: simple
+    type_params:
+      measure: ordering_customers
+
+  # building blocks for the ratio metrics (ratios divide one metric by another)
+  - name: delivered_orders
+    label: Delivered orders
+    type: simple
+    type_params:
+      measure: delivered_order_count
+
+  - name: late_orders
+    label: Late orders
+    description: Delivered after the promised date.
+    type: simple
+    type_params:
+      measure: late_order_count
+
+  - name: review_score_sum
+    label: Sum of review scores
+    type: simple
+    type_params:
+      measure: review_score_total
+
+  - name: reviewed_orders
+    label: Reviewed orders
+    type: simple
+    type_params:
+      measure: reviewed_order_count
+
+  - name: average_order_value
+    label: Average order value (BRL)
+    description: Revenue divided by orders (cancelled orders excluded from both).
+    type: ratio
+    type_params:
+      numerator: revenue
+      denominator: orders
+
+  - name: late_delivery_rate
+    label: Late delivery rate
+    description: Share of delivered orders that arrived after the date promised to the customer.
+    type: ratio
+    type_params:
+      numerator: late_orders
+      denominator: delivered_orders
+
+  - name: average_review_score
+    label: Average review score
+    description: Mean review score (1 to 5) of orders that have a review.
+    type: ratio
+    type_params:
+      numerator: review_score_sum
+      denominator: reviewed_orders
+
+  - name: cumulative_revenue
+    label: Cumulative revenue (BRL)
+    description: Running total of revenue from the first order.
+    type: cumulative
+    type_params:
+      measure: revenue_total
+
+  - name: revenue_growth_mom
+    label: Revenue growth, month over month
+    description: Revenue against the same metric one month earlier, as a fraction (0.10 = 10% growth).
+    type: derived
+    type_params:
+      expr: (revenue - revenue_last_month) / nullif(revenue_last_month, 0)
+      metrics:
+        - name: revenue
+        - name: revenue
+          offset_window: 1 month
+          alias: revenue_last_month
