@@ -4,28 +4,61 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DBT_SEND_ANONYMOUS_USAGE_STATS: "False"
+  PYTHON_VERSION: "3.12"
 
 jobs:
-  build:
+  lint:
+    name: Lint SQL and Python
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-
       - uses: actions/setup-python@v6
         with:
-          python-version: "3.12"
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: dbt deps
+      - name: ruff
+        run: ruff check api scripts --output-format github
+      - name: sqlfluff (dbt templater)
+        run: sqlfluff lint models snapshots macros --format github-annotation-native
 
-      - name: Install dbt
-        run: pip install -r requirements.txt
+  build:
+    name: Build, test and serve
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: dbt deps
 
-      - name: Install dbt packages
-        run: dbt deps
+      - name: Build the warehouse, replaying the seller history (seeds, snapshots, models, data and unit tests)
+        run: ./scripts/replay_history.sh
 
-      - name: Build and test all models
-        run: dbt build
+      - name: Run again to exercise the incremental model and the idempotent snapshot
+        run: dbt build --select fct_orders snap_sellers+
 
-      - name: Run again to exercise the incremental model
-        run: dbt build --select fct_orders
+      - name: Validate the semantic layer against the warehouse
+        run: mf validate-configs
+
+      - name: Build the serving database for the API
+        run: python scripts/build_metric_store.py
+
+      - name: API tests (contract tests and checks against the real build)
+        run: python -m pytest -v
 
       - name: The web dashboard data matches the models
         run: |
@@ -36,3 +69,35 @@ jobs:
 
       - name: The dbt docs build
         run: dbt docs generate --static
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: serving-database
+          path: serving/olist_serving.duckdb
+          retention-days: 14
+
+  docker:
+    name: Production image
+    runs-on: ubuntu-latest
+    needs: [lint]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - name: Build the image (the build stage runs the whole pipeline)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: olist-metrics-api:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Start the container and check it serves
+        run: |
+          docker run -d --name api -p 7860:7860 --read-only --tmpfs /tmp olist-metrics-api:ci
+          for i in $(seq 1 30); do curl -fs localhost:7860/api/health && break; sleep 1; done
+          curl -fs localhost:7860/api/health | tee health.json
+          curl -fs "localhost:7860/api/metrics/revenue/values?grain=year" > /dev/null
+          curl -fs localhost:7860/ | grep -q "Olist Metrics Explorer"
+          test "$(docker inspect --format '{{.Config.User}}' api)" = "app"
+      - if: failure()
+        run: docker logs api || true
