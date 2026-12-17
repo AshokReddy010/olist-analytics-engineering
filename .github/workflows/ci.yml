@@ -76,6 +76,84 @@ jobs:
           path: serving/olist_serving.duckdb
           retention-days: 14
 
+  web:
+    name: Web app (lint, types, unit tests, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: npm ci
+      - name: The API types are generated from the current API
+        working-directory: .
+        run: |
+          pip install -r requirements-api.txt
+          python scripts/export_openapi.py
+          cd web && npm run gen:api
+          git diff --exit-code -- openapi.json src/api/schema.d.ts || { echo "::error::The API changed: run scripts/export_openapi.py and npm run gen:api, then commit."; exit 1; }
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: web-dist
+          path: web/dist
+          retention-days: 7
+
+  e2e:
+    name: End-to-end and accessibility
+    runs-on: ubuntu-latest
+    needs: [build, web]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: pip install -r requirements-api.txt
+      - uses: actions/download-artifact@v5
+        with:
+          name: serving-database
+          path: serving
+      - uses: actions/download-artifact@v5
+        with:
+          name: web-dist
+          path: web/dist
+      - name: Start the API with the built app
+        run: |
+          nohup uvicorn api.main:app --port 8000 > api.log 2>&1 &
+          for i in $(seq 1 30); do curl -fs localhost:8000/api/health && break; sleep 1; done
+      - working-directory: web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: web/playwright-report
+      - if: failure()
+        run: cat api.log
+
   docker:
     name: Production image
     runs-on: ubuntu-latest
@@ -97,7 +175,7 @@ jobs:
           for i in $(seq 1 30); do curl -fs localhost:7860/api/health && break; sleep 1; done
           curl -fs localhost:7860/api/health | tee health.json
           curl -fs "localhost:7860/api/metrics/revenue/values?grain=year" > /dev/null
-          curl -fs localhost:7860/ | grep -q "Olist Analytics"
+          curl -fs localhost:7860/ | grep -q "Olist Marketplace Intelligence"
           test "$(docker inspect --format '{{.Config.User}}' api)" = "app"
       - if: failure()
         run: docker logs api || true
