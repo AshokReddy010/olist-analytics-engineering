@@ -5,7 +5,10 @@
 
 An end-to-end analytics engineering project on the public Olist e-commerce and marketing-funnel datasets: raw CSV files
 are modelled with dbt into a tested star schema in DuckDB, metrics are defined once in the dbt semantic layer
-(MetricFlow), and a FastAPI service serves them to a five-page web app, a static dashboard and a Power BI report.
+(MetricFlow), and a FastAPI service serves them to **Olist Marketplace Intelligence**, a 13-page React and TypeScript
+app for running the marketplace: sales, orders, delivery, sellers, customers, products, reviews, seller acquisition
+with a live lead-scoring model, a forecast and what-if, the metrics catalog and the data-quality results. A static
+dashboard and a Power BI report read the same marts.
 
 **▶ [Static dashboard](https://ashokreddy010.github.io/olist-analytics-engineering/)** ·
 [dbt docs and lineage](https://ashokreddy010.github.io/olist-analytics-engineering/dbt-docs.html) ·
@@ -13,11 +16,12 @@ are modelled with dbt into a tested star schema in DuckDB, metrics are defined o
 
 | | |
 |:--|:--|
-| Warehouse | dbt Core 1.12 on DuckDB: 27 models in staging, intermediate and mart layers, a star schema with a date dimension |
+| Warehouse | dbt Core 1.12 on DuckDB: 31 models in staging, intermediate and mart layers, a star schema with a date dimension |
 | History | A dbt snapshot and a type 2 slowly changing dimension; sales join the seller version valid on the order date |
-| Quality | 94 data tests, 4 unit tests, enforced model contracts, a custom reconciliation test, SQL and Python linting |
+| Quality | 112 data tests, 4 unit tests, enforced model contracts, a custom reconciliation test, SQL, Python and TypeScript linting |
 | Metrics | 13 business metrics in the dbt semantic layer (simple, ratio, cumulative and month-over-month) |
-| Serving | FastAPI service with a typed OpenAPI contract, 17 API tests, a read-only DuckDB serving database |
+| Serving | FastAPI with 40 typed endpoints in 13 routers and shared global filters, 36 API tests, a read-only DuckDB serving database |
+| App | React 19, strict TypeScript with types generated from the OpenAPI spec, TanStack Query and Table, ECharts; 32 Playwright end-to-end and axe accessibility tests |
 | Delivery | GitHub Actions: lint, build and test, Docker image, publish to GitHub Container Registry, deploy to Hugging Face |
 
 ## Architecture
@@ -166,21 +170,28 @@ Metrics live in `models/semantic/` and are validated against the warehouse by `m
 `scripts/build_metric_store.py` asks MetricFlow for every metric by month, quarter and year, with and without each
 breakdown, and stores the answers (10,035 values) and the SQL MetricFlow generates in `serving/olist_serving.duckdb`.
 
+The API has 40 endpoints in 13 routers (overview, sales, orders, customers, products, sellers, delivery, reviews,
+funnel, forecast, metrics, quality, search). Every list endpoint takes the same global filters (`start`, `end`,
+`state`, `category`, `payment_type`); the full reference is at `/docs` and in the app's About page. A few examples:
+
 | Endpoint | Returns |
 |:--|:--|
-| `GET /api/health` | build time and counts |
-| `GET /api/metrics` | every metric with its label, description and type |
-| `GET /api/metrics/{name}` | one metric, its allowed grains and breakdowns, and its generated SQL |
-| `GET /api/metrics/{name}/values?grain=&dimension=&values=&start=&end=` | time series, optionally broken down |
-| `GET /api/sellers/changed?limit=&offset=` | sellers with more than one version (paginated) |
-| `GET /api/sellers/{seller_id}/history` | every version of one seller |
-| `GET /api/funnel` | the funnel by channel |
+| `GET /api/overview/kpis` | eight headline figures against the previous period, or a flag when that period is too thin to compare |
+| `GET /api/orders?q=&status=&late_only=&sort=&limit=&offset=` | order search with server-side filters, sorting and paging |
+| `GET /api/sellers/scorecard` | every seller against the four marketplace standards |
+| `GET /api/delivery/routes` | average days and late rate from each seller state to each customer state |
+| `POST /api/lead-score` | a new lead's model score, decile and that decile's observed close rate |
+| `GET /api/whatif/delivery?shift_days=` | expected reviews and late rate if every delivery moved by n days |
+| `GET /api/metrics/{name}/values` | semantic-layer values at any grain, optionally broken down |
 
-The web app (`api/static/`) is served by the same service: an overview of the delivery and review finding with
-headline figures, the metrics explorer with the SQL behind each number, the seller history timeline, the lead funnel
-and an about page. Interactive OpenAPI documentation is served at `/docs`. Responses carry `x-request-id`, `server-timing` and
-`cache-control` headers; the database is opened read-only; the container runs as a non-root user with a read-only
-file system.
+Integration tests run against the real build and check that the numbers hold together: overview revenue and orders
+reconcile exactly to the semantic layer, split series add up to the total, filters narrow, sorts sort.
+
+**The app** (`web/`) is served by the same service. Global filters live in the URL, so any view can be shared;
+Ctrl+K searches orders, sellers, customers, products, categories, states and metrics. Its TypeScript types are
+generated from the API's OpenAPI spec, and CI fails if they drift, so a backend change that would break a page breaks
+the build instead. Responses carry `x-request-id`, `server-timing` and `cache-control` headers; the database is
+opened read-only; the container runs as a non-root user with a read-only file system.
 
 ## Run it yourself
 
@@ -194,8 +205,13 @@ pip install -r requirements-dev.txt
 dbt deps
 ./scripts/replay_history.sh                             # Windows: scripts\replay_history.cmd
 python scripts/build_metric_store.py
+cd web && npm ci && npm run build && cd ..               # Node 22; the API serves web/dist
 uvicorn api.main:app --reload                           # http://localhost:8000
 ```
+
+To work on the app with hot reload, run `npm run dev` in `web/` (it proxies `/api` to port 8000). Checks:
+`npm run lint`, `npm run typecheck`, `npm test`, and `npx playwright test` against a running server. After changing
+the API, run `python scripts/export_openapi.py` and `npm run gen:api`.
 
 Or run the production image: `docker compose up --build`, then open http://localhost:7860.
 
@@ -214,7 +230,8 @@ Power BI in `exports/`).
 |:--|:--|
 | `models/` | staging, intermediate, marts, the semantic layer and unit tests |
 | `snapshots/`, `seeds/`, `macros/`, `tests/` | dbt snapshot, the simulated change feed, macros and a custom generic test, singular tests |
-| `api/` | FastAPI service, response schemas, the explorer page and the API tests |
+| `api/` | FastAPI service: routers, shared filters, response schemas and the API tests |
+| `web/` | the React and TypeScript app, its unit tests and Playwright end-to-end tests |
 | `scripts/` | history replay, serving-database build, exports and lead scoring |
 | `docs/` | design document, architecture decision records, runbook |
 | `dashboard/`, `site/` | Power BI file; the static dashboard and dbt docs published on GitHub Pages |
@@ -223,7 +240,7 @@ Power BI in `exports/`).
 ## Tools
 
 dbt Core, dbt-duckdb, DuckDB, dbt_utils, MetricFlow (dbt semantic layer), SQL, Python (pandas, scikit-learn),
-FastAPI, Pydantic, Chart.js, Docker, GitHub Actions, GitHub Container Registry, sqlfluff, ruff, pytest, Power BI (DAX).
+FastAPI, Pydantic, React, TypeScript, Vite, TanStack Query and Table, ECharts, Vitest, Playwright, axe, Docker, GitHub Actions, GitHub Container Registry, sqlfluff, ruff, pytest, Power BI (DAX).
 
 ## Data
 

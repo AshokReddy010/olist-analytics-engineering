@@ -3,6 +3,36 @@
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [3.0.0] - 2026-12-17
+
+### Added
+- **Olist Marketplace Intelligence**, a React and TypeScript app (`web/`) replacing the v2 static site, with 13
+  pages: overview with computed alerts; sales by any grain and split with period comparison; order search with a
+  delivery-timeline drawer; delivery by state on a Brazil tile map, a seller-to-customer route matrix, promise
+  accuracy and days per stage; a seller scorecard against marketplace standards with detail, SCD2 history and
+  compare; customer RFM segments, cohort retention and customer detail; categories and products; review analysis with
+  Portuguese comment search; the seller-acquisition funnel with live lead scoring; a revenue forecast with a back-test
+  and a delivery what-if; the metrics catalog with generated SQL; and dbt test results with lineage.
+- Global filters kept in the URL, Ctrl+K search, CSV export, light and dark themes, phone layouts.
+- New marts: `fct_reviews`, `mart_seller_scorecard`, `mart_customer_rfm`, `int_order_item_shipping`; delivery stage
+  durations in `int_orders_enriched`; seller standards as project variables.
+- Serving tables for the app, a lead-scoring model with a time-based test split, a damped Holt forecast with a
+  hold-out error, the delivery-to-review curve, and dbt test results, catalog and lineage read from the artifacts.
+- API: 13 routers and 40 endpoints behind one filter dependency, including `POST /api/lead-score` and
+  `GET /api/whatif/delivery`; 19 integration tests against the real build.
+- TypeScript types generated from the OpenAPI spec, with a CI check that they match the API.
+- Tests: Vitest unit tests, 32 Playwright end-to-end tests with axe accessibility checks on desktop and phone.
+- CI jobs for the app and for end-to-end tests; a Node build stage in the Dockerfile.
+- ADR 0004 on the app's architecture.
+
+### Changed
+- The overview KPIs report when the previous period has too few orders for a fair comparison instead of showing
+  changes of thousands of percent.
+- Split time series include an "other" group so stacks add up to the total.
+
+### Removed
+- The v2 static site in `api/static/`.
+
 ## [2.0.0] - 2026-12-16
 
 ### Added
