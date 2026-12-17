@@ -56,7 +56,7 @@ export default function Quality() {
     return {
       tooltip: { formatter: (p) => { const x = p as { dataType?: string; name?: string; data?: { source?: string; target?: string } }; return x.dataType === "edge" ? `${x.data?.source} → ${x.data?.target}` : String(x.name); } },
       grid: undefined,
-      series: [{ type: "graph", layout: "none", roam: true, data, edges: edges.filter((e) => nodes.some((n) => n.name === e.parent)).map((e) => ({ source: e.parent, target: e.child })),
+      series: [{ type: "graph", layout: "none", roam: true, left: 40, right: 170, top: 30, bottom: 30, data, edges: edges.filter((e) => nodes.some((n) => n.name === e.parent)).map((e) => ({ source: e.parent, target: e.child })),
         edgeSymbol: ["none", "arrow"], edgeSymbolSize: 5, lineStyle: { color: t.line, opacity: 0.7, curveness: 0.15 }, emphasis: { focus: "adjacency", lineStyle: { width: 2, color: t.signal } } }],
     };
   }, [lineage.data]);
