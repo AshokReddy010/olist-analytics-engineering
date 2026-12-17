@@ -14,6 +14,8 @@ const Sellers = lazy(() => import("@/pages/Sellers"));
 const Customers = lazy(() => import("@/pages/Customers"));
 const Products = lazy(() => import("@/pages/Products"));
 const Reviews = lazy(() => import("@/pages/Reviews"));
+const Acquisition = lazy(() => import("@/pages/Acquisition"));
+const Forecast = lazy(() => import("@/pages/Forecast"));
 
 
 function NotFound() {
@@ -36,6 +38,8 @@ export default function App() {
                 <Route path="customers" element={<Customers />} />
                 <Route path="products" element={<Products />} />
                 <Route path="reviews" element={<Reviews />} />
+                <Route path="acquisition" element={<Acquisition />} />
+                <Route path="forecast" element={<Forecast />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Routes>
