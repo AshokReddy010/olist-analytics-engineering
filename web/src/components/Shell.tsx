@@ -69,10 +69,12 @@ function FilterBar() {
       </div>
       {showDates && <div className="field">
         <label htmlFor="f-start" className="sr-only">From</label>
-        <input id="f-start" type="date" min={DATA_START} max={DATA_END} value={filters.start} onChange={(e) => e.target.value && set({ start: e.target.value })} />
+        <input id="f-start" type="date" min={DATA_START} max={filters.end} value={filters.start}
+          onChange={(e) => { const v = e.target.value; if (v) set(v > filters.end ? { start: filters.end, end: v } : { start: v }); }} />
         <span className="muted">to</span>
         <label htmlFor="f-end" className="sr-only">To</label>
-        <input id="f-end" type="date" min={DATA_START} max={DATA_END} value={filters.end} onChange={(e) => e.target.value && set({ end: e.target.value })} />
+        <input id="f-end" type="date" min={filters.start} max={DATA_END} value={filters.end}
+          onChange={(e) => { const v = e.target.value; if (v) set(v < filters.start ? { start: v, end: filters.start } : { end: v }); }} />
       </div>}
       <div className={`field ${filters.state ? "active" : ""}`}>
         <label htmlFor="f-state">State</label>

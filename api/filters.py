@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
-from fastapi import Query
+from fastapi import HTTPException, Query
 
 DATA_START, DATA_END = date(2017, 1, 1), date(2018, 8, 31)   # complete months; the extract thins out outside them
 
@@ -32,6 +32,8 @@ def filters(
     category: str | None = Query(None, max_length=80, description="Product category (English name)."),
     payment_type: str | None = Query(None, max_length=30, description="Main payment type, e.g. credit_card."),
 ) -> Filters:
+    if start > end:
+        raise HTTPException(422, "start must be on or before end")
     return Filters(start=start, end=end, state=state, category=category, payment_type=payment_type)
 
 
