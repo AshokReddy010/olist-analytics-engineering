@@ -1,0 +1,15 @@
+name: Feature or metric request
+description: A new model, metric, breakdown or endpoint.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What decision would this help someone make?
+    validations:
+      required: true
+  - type: textarea
+    id: definition
+    attributes:
+      label: Proposed definition
+      description: For a metric, its exact definition and grain; for an endpoint, its inputs and output.

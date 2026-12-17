@@ -1,0 +1,21 @@
+name: Bug report
+description: A number, a test or the API does not behave as expected.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: Commands, model names, API calls or metric queries.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
