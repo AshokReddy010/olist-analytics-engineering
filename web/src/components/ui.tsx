@@ -1,6 +1,6 @@
 import { useEffect, useRef, type ReactNode } from "react";
-import { AlertTriangle, ArrowDownRight, ArrowUpRight, Download, Inbox, Minus, X } from "lucide-react";
-import { ApiError } from "@/api/client";
+import { AlertTriangle, ArrowDownRight, ArrowUpRight, Download, Inbox, Info, Minus, X } from "lucide-react";
+import { ApiError, isSnapshot, SNAPSHOT_GAP } from "@/api/client";
 import { downloadCsv } from "@/lib/csv";
 
 export function PageHead({ title, lede, crumbs, actions }: { title: string; lede?: ReactNode; crumbs?: ReactNode; actions?: ReactNode }) {
@@ -79,6 +79,9 @@ export function Skeleton({ height = 240 }: { height?: number }) {
 
 export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
   const msg = error instanceof ApiError ? error.message : "The data could not be loaded. Check that the API is running.";
+  if (isSnapshot && msg === SNAPSHOT_GAP) {
+    return <div className="empty" role="status"><Info aria-hidden /><p style={{ maxWidth: "48ch" }}>{msg}</p></div>;
+  }
   return (
     <div className="error-box" role="alert">
       <AlertTriangle aria-hidden />

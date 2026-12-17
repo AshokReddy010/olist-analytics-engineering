@@ -230,3 +230,22 @@ def test_split_series_add_up_to_the_total(c):
     by_state = ok(c, "/api/sales/timeseries", grain="quarter", by="state", top=3)
     assert "other" in {p["group"] for p in by_state}
     assert sum(p["revenue"] for p in by_state) == pytest.approx(total)
+
+
+def test_every_filter_value_works_on_every_filtered_endpoint(c):
+    """Every state, category and payment type, on every endpoint that takes the global filters."""
+    import json
+
+    from api.settings import ROOT as root
+    spec = json.loads((root / "web" / "openapi.json").read_text())
+    paths = [p for p, v in spec["paths"].items() if "get" in v and "{" not in p
+             and any(x["name"] == "state" for x in v["get"].get("parameters", []))]
+    states = [s["state"] for s in ok(c, "/api/delivery/states")]
+    cats = [x["category"] for x in ok(c, "/api/categories", min_orders=1)]
+    filters = ([{"state": s} for s in states] + [{"category": k} for k in cats]
+               + [{"payment_type": p} for p in ("credit_card", "boleto", "voucher", "debit_card")]
+               + [{"state": "SP", "category": "bed_bath_table", "payment_type": "boleto", "start": "2018-01-01"}])
+    assert len(paths) >= 15 and len(states) == 27
+    failures = [(p, f, r.status_code) for f in filters for p in paths
+                if (r := c.get(p, params=f)).status_code != 200]
+    assert failures == []
