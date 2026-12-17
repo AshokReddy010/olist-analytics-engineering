@@ -15,6 +15,11 @@ select
     o.delivered_at,
     o.estimated_delivery_date,
     date_diff('day', o.purchased_at, o.delivered_at) as days_to_deliver,
+    date_diff('hour', o.purchased_at, o.approved_at) / 24.0 as days_to_approve,
+    date_diff('hour', o.approved_at, o.shipped_at) / 24.0 as days_to_carrier,
+    date_diff('hour', o.shipped_at, o.delivered_at) / 24.0 as days_in_transit,
+    -- negative = delivered before the promised date, positive = days late
+    date_diff('day', o.estimated_delivery_date, cast(o.delivered_at as date)) as delivery_delta_days,
     case
         when o.delivered_at is null then null
         else cast(o.delivered_at as date) > o.estimated_delivery_date

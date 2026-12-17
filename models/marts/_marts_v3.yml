@@ -1,0 +1,92 @@
+version: 2
+
+models:
+  - name: fct_reviews
+    description: >
+      One row per review and order (a review can cover more than one order), with the delivery the customer
+      experienced. Comment text is in Portuguese, as written.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns: [review_id, order_id]
+    columns:
+      - name: review_score
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+      - name: order_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_orders')
+                field: order_id
+
+  - name: mart_seller_scorecard
+    description: >
+      One row per seller with at least one order, rated against the marketplace standards in dbt_project.yml
+      (late shipment rate, late delivery rate, negative review rate, cancellation rate). 'at risk' fails two or more
+      standards, 'needs attention' one, 'not rated' has too few orders to judge.
+    columns:
+      - name: seller_id
+        description: Primary key.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_sellers')
+                field: seller_id
+      - name: standing
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['good standing', 'needs attention', 'at risk', 'not rated']
+      - name: late_shipment_rate
+        description: Orders handed to the carrier after the seller's shipping deadline, over shipped orders.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: late_delivery_rate
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+                max_value: 1
+      - name: orders
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1
+
+  - name: mart_customer_rfm
+    description: >
+      One row per customer with a completed order: recency, frequency and monetary value scored 1 to 5, and a named
+      segment. Recency is measured from the end of the data, because the extract is historical.
+    data_tests:
+      - reconciles_to:
+          arguments:
+            column_name: "1"
+            compare_model: ref('dim_customers')
+            compare_column: "case when order_count > 0 then 1 else 0 end"
+            tolerance: 0
+    columns:
+      - name: customer_unique_id
+        description: Primary key.
+        data_tests: [unique, not_null]
+      - name: segment
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ['Champions', 'Loyal, slipping', 'New, high value', 'New', 'Needs attention',
+                         'At risk, high value', 'Hibernating']
+      - name: recency_days
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 1

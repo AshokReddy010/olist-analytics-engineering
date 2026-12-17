@@ -11,4 +11,6 @@ done
 # Unit tests run after the data: dbt reads an incremental model's existing table to unit-test it, so on a brand-new
 # database the incremental unit test can only run once fct_orders exists.
 dbt build --exclude "test_type:unit"
+cp target/run_results.json target/run_results_build.json      # the data-quality page reads both result files
 dbt test --select "test_type:unit"
+cp target/run_results.json target/run_results_unit.json

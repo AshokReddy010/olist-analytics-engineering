@@ -2,6 +2,8 @@
 -r requirements.txt
 -r requirements-api.txt
 dbt-metricflow[dbt-duckdb]==0.16.0
+scikit-learn>=1.5
+numpy>=1.26
 pytest==9.2.0
 httpx==0.29.0
 ruff==0.17.7
