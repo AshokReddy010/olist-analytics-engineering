@@ -47,6 +47,10 @@ def serving_db(tmp_path_factory):
                 "activated_sellers, lead_to_close_rate, close_to_activation_rate, median_days_to_close, "
                 "revenue_from_channel)")
     con.execute("create table build_info as select '2026-12-17T00:00:00Z' built_at, 34 metric_values, 1 metrics")
+    from api.db import ServingDB
+    have = {r[0] for r in con.execute("select table_name from information_schema.tables").fetchall()}
+    for name in sorted(ServingDB.REQUIRED - have):       # tables the old contract tests do not use
+        con.execute(f"create table {name} (placeholder integer)")
     con.close()
     return path
 
