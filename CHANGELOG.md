@@ -14,8 +14,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
   `audit_columns` macros, exposures for every consumer.
 - Serving database (`scripts/build_metric_store.py`) and a FastAPI service with typed responses, OpenAPI docs,
   pagination, validation, request ids, caching headers and 17 tests.
-- Metrics explorer page: charts by month, quarter or year with breakdowns, the generated SQL behind each metric, the
-  seller version history and the funnel.
+- Web app served by the API, five pages: an overview that opens with the finding (late deliveries and reviews) and
+  headline figures with year-on-year change; a metrics explorer (period, breakdown, chart, table and the generated
+  SQL); the seller version history on a timeline; the lead funnel by channel; and an about page. Bundled fonts and
+  Chart.js (no CDN at run time), light and dark themes, keyboard focus and phone layouts. A snapshot mode runs the
+  same site from a JSON file for static previews.
 - Docker image (multi-stage, non-root, read-only file system, health check) and docker-compose.
 - CI: sqlfluff and ruff, a full rebuild with history replay, semantic-layer validation, API tests and an image test.
   Deploy workflow to GitHub Container Registry and Hugging Face Spaces.

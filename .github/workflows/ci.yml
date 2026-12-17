@@ -97,7 +97,7 @@ jobs:
           for i in $(seq 1 30); do curl -fs localhost:7860/api/health && break; sleep 1; done
           curl -fs localhost:7860/api/health | tee health.json
           curl -fs "localhost:7860/api/metrics/revenue/values?grain=year" > /dev/null
-          curl -fs localhost:7860/ | grep -q "Olist Metrics Explorer"
+          curl -fs localhost:7860/ | grep -q "Olist Analytics"
           test "$(docker inspect --format '{{.Config.User}}' api)" = "app"
       - if: failure()
         run: docker logs api || true
