@@ -977,6 +977,13 @@ export interface components {
         /** LeadOptions */
         LeadOptions: {
             /**
+             * Deciles
+             * @description Test-period leads by model decile: how many, and how many signed.
+             */
+            deciles: {
+                [key: string]: unknown;
+            }[];
+            /**
              * Landing Pages
              * @description The 20 busiest landing pages; any other page scores as 'other'.
              */

@@ -4,7 +4,7 @@ const brl0 = new Intl.NumberFormat("en-US", { style: "currency", currency: "BRL"
 const int = new Intl.NumberFormat("en-US");
 const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 
-export const money = (v: number | null | undefined) => (v == null ? "–" : Math.abs(v) >= 100_000 ? brlCompact.format(v) : brl.format(v));
+export const money = (v: number | null | undefined) => (v == null ? "–" : Math.abs(v) >= 10_000 ? brlCompact.format(v) : brl.format(v));
 export const moneyExact = (v: number | null | undefined) => (v == null ? "–" : brl.format(v));
 export const moneyWhole = (v: number | null | undefined) => (v == null ? "–" : brl0.format(v));
 export const count = (v: number | null | undefined) => (v == null ? "–" : int.format(v));

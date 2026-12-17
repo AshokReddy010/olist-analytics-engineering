@@ -160,6 +160,7 @@ def test_review_summary_and_search(c):
 def test_lead_scoring_is_served_and_ranks_channels(c):
     opts = ok(c, "/api/lead-score/options")
     assert opts["model"]["auc"] == pytest.approx(0.69, abs=0.01) and "paid_search" in opts["origins"]
+    assert len(opts["deciles"]) == 10 and opts["deciles"][0]["close_rate"] > opts["deciles"][-1]["close_rate"]
     page = opts["landing_pages"][0]
     good = c.post("/api/lead-score", json={"origin": "paid_search", "landing_page_id": page, "weekday": "Tuesday"})
     bad = c.post("/api/lead-score", json={"origin": "email", "landing_page_id": page, "weekday": "Tuesday"})
