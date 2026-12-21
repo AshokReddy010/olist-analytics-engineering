@@ -16,5 +16,5 @@ select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
 ignore = ["B008"]   # FastAPI declares parameters with Query()/Path() defaults by design
 
 [tool.pytest.ini_options]
-testpaths = ["api/tests"]
+testpaths = ["api/tests", "reporting/tests"]
 filterwarnings = ["ignore::DeprecationWarning"]
