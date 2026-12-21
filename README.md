@@ -29,6 +29,7 @@ dashboard and a Power BI report read the same marts.
 | Metrics | 13 business metrics in the dbt semantic layer (simple, ratio, cumulative and month-over-month) |
 | Serving | FastAPI with 40 typed endpoints in 13 routers and shared global filters, 38 API tests, a read-only DuckDB serving database |
 | App | React 19, strict TypeScript with types generated from the OpenAPI spec, TanStack Query and Table, ECharts; 48 Playwright end-to-end and axe accessibility tests |
+| Reporting | A monthly business review built from the marts by CI: an Excel model (live formulas, a month drop-down, native charts) and an eight-slide PowerPoint deck whose headlines are computed, published to a release |
 | Delivery | GitHub Actions: lint, build and test, end-to-end tests, Docker image, publish to GitHub Container Registry, deploy to Render on every merge |
 
 ## Architecture
@@ -75,6 +76,39 @@ in the URL so any view can be shared. Ctrl+K searches orders, sellers, customers
 metrics. The app works on phones too:
 
 <img src="docs/images/phone.png" alt="The delivery page on a phone" width="260">
+
+## Monthly business review: Excel and PowerPoint
+
+Not everyone opens a web app. For the monthly meeting, CI turns the same marts into the two files finance and
+operations actually pass around, and publishes them to the
+**[business-review release](https://github.com/AshokReddy010/olist-analytics-engineering/releases/tag/business-review)**.
+
+| | |
+|:--|:--|
+| ![The workbook's Summary sheet](docs/images/business-review-workbook.jpg) | ![The deck's headline slide](docs/images/business-review-headline.jpg) |
+| **The workbook is a model, not a paste.** The warehouse figures go in as raw counts and sums (blue); every rate, average, share and change is an Excel formula (624 of them). The month on the Summary sheet is a drop-down: pick March 2018 and Summary, States and Categories recalculate for it. The Sellers sheet takes the scorecard thresholds as editable inputs and re-flags sellers when you change them. | **The deck states what the data shows.** Eight slides with native, editable charts. No headline is typed in: "Revenue of R$997k, up 51% on a year ago and down 4.1% on July" is computed, so the deck stays true for any month. Run it for March 2018 and the headline becomes "Revenue of R$1.15m, up 171% on a year ago and up 17.7% on February", and the states slide names ES as the state with the most late deliveries. |
+
+![The deck's delivery slide](docs/images/business-review-delivery.jpg)
+
+How it is kept honest:
+
+- **One definition of each number.** Revenue, orders, the late delivery rate and the review score follow the dbt
+  semantic layer, so the workbook, the deck and the app agree. A test checks that the state and category breakdowns
+  add back to the monthly totals (category revenue reconciles to order revenue to the cent).
+- **The formulas are tested, not just written.** In CI, LibreOffice opens the workbook with the month switched to
+  March 2018 and recalculates it; the test compares Summary, States and Categories with the warehouse and fails on
+  any `#VALUE!`, `#REF!` or `#DIV/0!`.
+- **Partial months are left out by a rule, not by hand.** A month is reported when it has at least 500 orders, which
+  keeps January 2017 to August 2018: the public extract has a gap in late 2016 and stops part-way through September
+  2018.
+
+```bash
+python -m reporting.business_review                   # the latest complete month, into reports/
+python -m reporting.business_review --month 2018-03   # any reported month
+```
+
+The [Business review workflow](.github/workflows/business-review.yml) runs on every change to the models or the
+report, and on demand with a month.
 
 ## Testing and quality gates
 
