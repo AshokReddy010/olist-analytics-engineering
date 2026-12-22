@@ -1,0 +1,80 @@
+name: Delivery study
+
+# Reruns the R study (analysis/delivery_reviews) on a freshly built warehouse and checks its figures against the
+# committed results.json, so a change to the models that moves the findings fails here instead of leaving the
+# write-up stale. The rendered study is uploaded as an artifact.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "models/**"
+      - "seeds/**"
+      - "dbt_project.yml"
+      - "analysis/delivery_reviews/**"
+      - ".github/workflows/delivery-study.yml"
+  pull_request:
+    paths:
+      - "models/**"
+      - "analysis/delivery_reviews/**"
+      - ".github/workflows/delivery-study.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: delivery-study-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DBT_SEND_ANONYMOUS_USAGE_STATS: "False"
+
+jobs:
+  study:
+    name: Rerun the R study and check its figures
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements-dev.txt
+      - run: dbt deps
+
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: |
+            any::dplyr
+            any::tidyr
+            any::readr
+            any::ggplot2
+            any::sandwich
+            any::lmtest
+            any::jsonlite
+            any::knitr
+            any::rmarkdown
+
+      - name: Build and test the warehouse
+        run: ./scripts/replay_history.sh
+
+      - name: Export the orders and rerun the study
+        run: |
+          cp analysis/delivery_reviews/results.json "$RUNNER_TEMP/committed.json"
+          python analysis/delivery_reviews/export_data.py
+          cd analysis/delivery_reviews && Rscript -e 'rmarkdown::render("study.Rmd", quiet = TRUE)'
+
+      - name: The findings match the committed write-up
+        run: python analysis/delivery_reviews/check_results.py --baseline "$RUNNER_TEMP/committed.json"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: delivery-study
+          path: |
+            analysis/delivery_reviews/study.md
+            analysis/delivery_reviews/figures/
+            analysis/delivery_reviews/results.json

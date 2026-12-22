@@ -1,5 +1,5 @@
 # Common tasks. Windows users: run the commands under each target directly, or use scripts\replay_history.cmd.
-.PHONY: setup build metrics api test lint docker clean
+.PHONY: study setup build metrics api test lint docker clean
 
 setup:            ## install everything for development
 	pip install -r requirements-dev.txt && dbt deps && pre-commit install
@@ -21,6 +21,11 @@ lint:             ## SQL and Python linters
 
 docker:           ## build and run the production image
 	docker compose up --build
+
+study:            ## rerun the R study on late delivery and reviews (needs R; see analysis/delivery_reviews)
+	python analysis/delivery_reviews/export_data.py
+	cd analysis/delivery_reviews && Rscript -e 'rmarkdown::render("study.Rmd", quiet = TRUE)'
+	python analysis/delivery_reviews/check_results.py
 
 clean:
 	rm -rf target logs serving/*.duckdb olist.duckdb

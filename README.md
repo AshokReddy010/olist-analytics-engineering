@@ -167,6 +167,24 @@ A logistic regression predicts whether a lead will sign, using only what is know
 - This is a modest model. A simple rule (rank leads by their channel's past close rate) already gives 1.85x, so the landing page and weekday add a real but limited improvement on top of the channel.
 - With so few features it is a way to order a call list, not a replacement for sales judgement.
 
+### Late delivery and review scores (R)
+
+**[Read the study](analysis/delivery_reviews/study.md)**: a statistical analysis in R of 95,560 delivered,
+reviewed orders.
+
+![Average review score by delivery against the promised date](analysis/delivery_reviews/figures/dose-response-1.png)
+
+- A late order is reviewed **1.93 stars lower** than an on-time order **from the same seller** (95%
+  interval 1.88 to 1.99). It is 16.3 times as likely to get a one or two star review.
+- The estimate holds across three models: the raw gap; one with order value, freight, items, state and month; and
+  a within-seller model with errors clustered by seller. So it is not that weak sellers are both late and poorly
+  reviewed for other reasons.
+- The late share alone explains 84% of the month-to-month movement in the marketplace's average review,
+  including the dip of February and March 2018.
+- Methods: bootstrap intervals, robust and clustered standard errors (sandwich, lmtest), a logistic model for negative
+  reviews, and a dose-response view by days late. CI rebuilds the warehouse, reruns the study and fails if the
+  findings drift from the committed write-up ([workflow](.github/workflows/delivery-study.yml)).
+
 ## Data quality checks that found something
 
 The project has 80 dbt tests. Three are set to warn rather than fail, because they describe real problems in the source data that are worth reporting, not hiding:
@@ -319,7 +337,7 @@ Power BI in `exports/`).
 ## Tools
 
 dbt Core, dbt-duckdb, DuckDB, dbt_utils, MetricFlow (dbt semantic layer), SQL, Python (pandas, scikit-learn),
-FastAPI, Pydantic, React, TypeScript, Vite, TanStack Query and Table, ECharts, Vitest, Playwright, axe, Docker, GitHub Actions, GitHub Container Registry, sqlfluff, ruff, pytest, Power BI (DAX).
+FastAPI, Pydantic, React, TypeScript, Vite, TanStack Query and Table, ECharts, Vitest, Playwright, axe, Docker, GitHub Actions, GitHub Container Registry, sqlfluff, ruff, pytest, Power BI (DAX), Excel and PowerPoint (openpyxl, python-pptx), LibreOffice, R (dplyr, ggplot2, sandwich, lmtest, R Markdown).
 
 ## Data
 
