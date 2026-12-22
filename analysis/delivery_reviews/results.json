@@ -1,0 +1,15 @@
+{
+  "orders": 95560,
+  "sellers": 2933,
+  "late_share": 0.066743,
+  "raw_gap": 2.02054,
+  "raw_gap_ci": [1.980306, 2.059595],
+  "negative_gap": 0.531703,
+  "negative_gap_ci": [0.519324, 0.543338],
+  "effect_controls": -1.976576,
+  "effect_within_seller": -1.934665,
+  "effect_within_seller_ci": [-1.985487, -1.883843],
+  "odds_ratio_negative": 16.349686,
+  "ame_negative": 0.508171,
+  "monthly_r2": 0.840068
+}

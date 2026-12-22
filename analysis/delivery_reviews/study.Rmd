@@ -1,0 +1,236 @@
+---
+title: "Does late delivery cost Olist its review scores?"
+output:
+  github_document:
+    html_preview: false
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(echo = FALSE, message = FALSE, warning = FALSE, fig.path = "figures/", dpi = 150,
+                      fig.width = 8, fig.height = 4.2)
+suppressPackageStartupMessages({
+  library(dplyr)
+  library(tidyr)
+  library(readr)
+  library(ggplot2)
+  library(sandwich)
+  library(lmtest)
+  library(jsonlite)
+})
+set.seed(2018)
+
+ink <- "#1F2A44"; teal <- "#0F8B8D"; coral <- "#D1495B"; muted <- "#5A6478"
+theme_set(theme_minimal(base_size = 12) +
+            theme(plot.title = element_text(face = "bold", colour = ink),
+                  plot.subtitle = element_text(colour = muted),
+                  panel.grid.minor = element_blank(),
+                  axis.title = element_text(colour = muted)))
+
+orders <- read_csv("data/orders.csv", show_col_types = FALSE) |>
+  mutate(late = as.integer(is_late),
+         negative = as.integer(review_score <= 2),
+         log_value = log(order_value),
+         freight_share = freight_value / order_value,
+         multi_seller = as.integer(seller_count > 1),
+         customer_state = factor(customer_state),
+         purchase_month = factor(purchase_month))
+
+n_orders <- nrow(orders)
+late_share <- mean(orders$late)
+by_late <- orders |> group_by(late) |> summarise(score = mean(review_score), negative = mean(negative), n = n())
+gap <- by_late$score[1] - by_late$score[2]                  # on time minus late, in stars
+gap_negative <- by_late$negative[2] - by_late$negative[1]   # late minus on time, share of 1-2 star reviews
+
+# Bootstrap the raw gaps: resample orders with replacement, 2,000 times.
+boot <- replicate(2000, {
+  i <- sample.int(n_orders, n_orders, replace = TRUE)
+  s <- orders[i, ]
+  c(mean(s$review_score[s$late == 0]) - mean(s$review_score[s$late == 1]),
+    mean(s$negative[s$late == 1]) - mean(s$negative[s$late == 0]))
+})
+ci_gap <- quantile(boot[1, ], c(0.025, 0.975))
+ci_negative <- quantile(boot[2, ], c(0.025, 0.975))
+
+# Model 1: the raw gap. Model 2: with order controls and state and month fixed effects, robust errors.
+m_raw <- lm(review_score ~ late, data = orders)
+m_controls <- lm(review_score ~ late + log_value + freight_share + item_count + multi_seller +
+                   customer_state + purchase_month, data = orders)
+# Model 3: within seller. Demeaning every variable by the order's main seller compares late and on-time orders
+# from the same seller, so a seller's stable quality cannot explain the gap (Frisch-Waugh-Lovell).
+within <- orders |>
+  select(seller_id, review_score, late, log_value, freight_share, item_count, multi_seller, customer_state,
+         purchase_month) |>
+  mutate(across(c(customer_state, purchase_month), as.character))
+dummies <- model.matrix(~ customer_state + purchase_month, data = within)[, -1]
+num <- cbind(within |> select(review_score, late, log_value, freight_share, item_count, multi_seller), dummies)
+demeaned <- num |> mutate(seller_id = within$seller_id) |> group_by(seller_id) |>
+  mutate(across(everything(), ~ .x - mean(.x))) |> ungroup()
+m_seller <- lm(review_score ~ . - 1, data = demeaned |> select(-seller_id))
+
+robust <- function(model, cluster = NULL) {
+  vc <- if (is.null(cluster)) vcovHC(model, type = "HC1") else vcovCL(model, cluster = cluster, type = "HC1")
+  ct <- coeftest(model, vcov. = vc)["late", ]
+  c(estimate = unname(ct[1]), se = unname(ct[2]), low = unname(ct[1] - 1.96 * ct[2]),
+    high = unname(ct[1] + 1.96 * ct[2]))
+}
+effects <- rbind(
+  "Raw difference" = robust(m_raw),
+  "With order controls, state and month" = robust(m_controls),
+  "Within the same seller" = robust(m_seller, cluster = ~ within$seller_id)
+)
+seller_effect <- effects["Within the same seller", ]
+n_sellers <- n_distinct(orders$seller_id)
+
+# Negative reviews: logistic model with the same controls; odds ratio with robust interval.
+g_negative <- glm(negative ~ late + log_value + freight_share + item_count + multi_seller + customer_state +
+                    purchase_month, data = orders, family = binomial())
+g_ct <- coeftest(g_negative, vcov. = vcovHC(g_negative, type = "HC1"))["late", ]
+odds <- exp(c(g_ct[1], g_ct[1] - 1.96 * g_ct[2], g_ct[1] + 1.96 * g_ct[2]))
+p1 <- predict(g_negative, newdata = mutate(orders, late = 1L), type = "response")
+p0 <- predict(g_negative, newdata = mutate(orders, late = 0L), type = "response")
+ame_negative <- mean(p1 - p0)
+
+# Monthly view: how much of each month's average review the late share alone predicts.
+monthly <- orders |> group_by(month = as.character(purchase_month)) |>
+  summarise(late_rate = mean(late), score = mean(review_score), .groups = "drop") |>
+  mutate(predicted = mean(score) + seller_effect[["estimate"]] * (late_rate - mean(late_rate)))
+worst <- monthly |> slice_max(late_rate, n = 1)
+fit_r2 <- cor(monthly$score, monthly$predicted)^2
+
+fmt <- function(x, d = 2) formatC(x, format = "f", digits = d)
+pct <- function(x, d = 1) paste0(formatC(100 * x, format = "f", digits = d), "%")
+
+write_json(list(
+  orders = n_orders, sellers = n_sellers, late_share = late_share,
+  raw_gap = gap, raw_gap_ci = unname(ci_gap),
+  negative_gap = gap_negative, negative_gap_ci = unname(ci_negative),
+  effect_controls = unname(effects[2, "estimate"]), effect_within_seller = unname(seller_effect[["estimate"]]),
+  effect_within_seller_ci = unname(seller_effect[c("low", "high")]),
+  odds_ratio_negative = unname(odds[1]), ame_negative = ame_negative, monthly_r2 = fit_r2
+), "results.json", auto_unbox = TRUE, digits = 6, pretty = TRUE)
+```
+
+*R study on the Olist warehouse. Rebuilt by CI from the dbt marts: `make study` or the
+[Delivery study workflow](../../.github/workflows/delivery-study.yml).*
+
+## Answer first
+
+Yes, by a lot. A late order is reviewed
+**`r fmt(abs(seller_effect[["estimate"]]))` stars lower** on the 1 to 5 scale than an on-time order **from the same
+seller** (95% interval `r fmt(abs(seller_effect[["high"]]))` to `r fmt(abs(seller_effect[["low"]]))`), and it is
+**`r fmt(odds[1], 1)` times as likely** to get a one or two star review. The month-to-month swings in the
+marketplace's average review are mostly late delivery: the late share alone accounts for
+`r pct(fit_r2, 0)` of the variation in the monthly average score.
+
+## Data
+
+`r format(n_orders, big.mark = ",")` delivered orders with a review, placed from January 2017 to August 2018, from
+the `fct_orders` and `fct_order_items` marts. An order is **late** when it was delivered after the date promised to
+the customer at purchase; `r pct(late_share)` were.
+
+## The raw gap
+
+```{r raw-gap}
+ggplot(by_late, aes(x = factor(late, labels = c("On time", "Late")), y = score,
+                    fill = factor(late))) +
+  geom_col(width = 0.55) +
+  geom_text(aes(label = fmt(score)), vjust = -0.5, colour = ink, fontface = "bold") +
+  scale_fill_manual(values = c(teal, coral), guide = "none") +
+  scale_y_continuous(limits = c(0, 5), breaks = 1:5) +
+  labs(title = "Average review score", x = NULL, y = "Stars (1 to 5)",
+       subtitle = paste0(format(sum(by_late$n), big.mark = ","), " delivered and reviewed orders"))
+```
+
+Late orders average `r fmt(by_late$score[2])` stars against `r fmt(by_late$score[1])` on time, a gap of
+`r fmt(gap)` stars (bootstrap 95% interval `r fmt(ci_gap[1])` to `r fmt(ci_gap[2])`, 2,000 resamples). The share of
+one and two star reviews goes from `r pct(by_late$negative[1])` to `r pct(by_late$negative[2])`.
+
+## It gets worse with every day late
+
+```{r dose-response}
+bands <- orders |>
+  mutate(band = cut(delivery_delta_days, breaks = c(-Inf, -15, -8, 0, 3, 7, 14, Inf),
+                    labels = c("15+ days early", "8-14 early", "0-7 early", "1-3 late", "4-7 late",
+                               "8-14 late", "15+ late"))) |>
+  group_by(band) |>
+  summarise(score = mean(review_score), n = n(), lo = score - 1.96 * sd(review_score) / sqrt(n),
+            hi = score + 1.96 * sd(review_score) / sqrt(n), late = first(late), .groups = "drop")
+ggplot(bands, aes(x = band, y = score, colour = factor(late))) +
+  geom_pointrange(aes(ymin = lo, ymax = hi), size = 0.6, linewidth = 1) +
+  geom_text(aes(label = format(n, big.mark = ",")), vjust = 2.2, size = 3, colour = muted) +
+  scale_colour_manual(values = c(teal, coral), guide = "none") +
+  scale_y_continuous(limits = c(1, 5), breaks = 1:5) +
+  labs(title = "Average review score by delivery against the promised date",
+       subtitle = "Points with 95% intervals; the number of orders under each",
+       x = NULL, y = "Stars (1 to 5)")
+```
+
+```{r check-sign, include = FALSE}
+stopifnot(bands$score[bands$band == "15+ late"] < bands$score[bands$band == "1-3 late"])
+```
+
+Arriving early buys little: the bands before the promised date sit close together, between 4.2 and 4.3 stars. The
+damage is done in the first week after the promise: one to three days late already costs about a star, and from a
+week late the average settles near 1.7.
+
+## Is it lateness, or something that comes with it?
+
+Late orders differ in other ways: they are worth a little more, they go disproportionately to north-eastern states
+(`r pct(max(tapply(orders$late, orders$customer_state, mean)), 0)` of orders to
+`r names(which.max(tapply(orders$late, orders$customer_state, mean)))` arrived late), and they cluster in some months
+and with some sellers. Three models estimate the same thing with fewer and fewer excuses.
+
+```{r models}
+tab <- data.frame(Model = rownames(effects),
+                  `Effect of late delivery (stars)` = fmt(effects[, "estimate"]),
+                  `95% interval` = paste(fmt(effects[, "low"]), "to", fmt(effects[, "high"])),
+                  check.names = FALSE, row.names = NULL)
+knitr::kable(tab, align = c("l", "r", "r"), row.names = FALSE)
+```
+
+The controls are the order value (log), freight as a share of it, the number of items, whether several sellers
+shipped it, the customer's state and the month. The within-seller model compares each seller's late orders with that
+same seller's on-time orders, across `r format(n_sellers, big.mark = ",")` sellers, with errors clustered by seller.
+The effect barely moves: it is not that bad sellers are late and also get bad reviews for other reasons.
+
+On negative reviews, a logistic model with the same controls gives an odds ratio of `r fmt(odds[1], 1)`
+(`r fmt(odds[2], 1)` to `r fmt(odds[3], 1)`): being late raises the chance of a one or two star review by
+`r fmt(100 * ame_negative, 0)` percentage points on average.
+
+## What it explains at marketplace level
+
+```{r monthly}
+long <- monthly |> pivot_longer(c(score, predicted), names_to = "series", values_to = "value") |>
+  mutate(series = recode(series, score = "Actual", predicted = "From the late share alone"))
+ggplot(long, aes(x = month, y = value, colour = series, group = series)) +
+  geom_line(linewidth = 1.1) +
+  geom_point(size = 1.8) +
+  scale_colour_manual(values = c(Actual = ink, `From the late share alone` = coral), name = NULL) +
+  labs(title = "Monthly average review score", x = NULL, y = "Stars (1 to 5)",
+       subtitle = "The prediction moves only the late share, using the within-seller effect") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1), legend.position = "top")
+```
+
+`r format(as.Date(paste0(worst$month, "-01")), "%B %Y")` was the worst month: `r pct(worst$late_rate)` of orders
+arrived late and the average review fell to `r fmt(worst$score)`. Applying the within-seller effect to the late share
+alone reproduces the dips around November 2017 and February and March 2018; it explains `r pct(fit_r2, 0)` of the
+month-to-month variation.
+
+**For the business:** each percentage point of orders delivered late costs about
+`r fmt(abs(seller_effect[["estimate"]]) / 100, 3)` stars on the marketplace average. Bringing a month like
+`r format(as.Date(paste0(worst$month, "-01")), "%B %Y")` back to the typical late share of
+`r pct(median(monthly$late_rate))` would be worth about
+`r fmt(abs(seller_effect[["estimate"]]) * (worst$late_rate - median(monthly$late_rate)))` stars. The cheapest lever is
+the promise itself: the delivery estimate shown at checkout.
+
+## Limits
+
+- **Observational data.** The within-seller model removes stable differences between sellers, not changes over time,
+  such as a seller who is overwhelmed in November and slow and careless at once.
+- **Only reviewed orders.** Orders without a review are left out; if unhappy customers review more often, the
+  marketplace-level figures overstate dissatisfaction, though not the late versus on-time comparison.
+- **Late is measured against the promise,** not against an absolute number of days. A long but kept promise counts as
+  on time, which is how the customer experiences it too.
+
+<sub>R `r paste(R.version$major, R.version$minor, sep = ".")`: dplyr, ggplot2, sandwich and lmtest. Numbers are
+written to `results.json`; CI checks them against the last committed run.</sub>

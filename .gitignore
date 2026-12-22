@@ -12,3 +12,4 @@ serving/
 .ruff_cache/
 __pycache__/
 reports/
+analysis/delivery_reviews/data/
