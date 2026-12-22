@@ -28,7 +28,7 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: dbt deps
       - name: ruff
-        run: ruff check api scripts --output-format github
+        run: ruff check api scripts reporting --output-format github
       - name: sqlfluff (dbt templater)
         run: sqlfluff lint models snapshots macros --format github-annotation-native
 
