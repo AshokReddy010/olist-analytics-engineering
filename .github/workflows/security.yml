@@ -27,7 +27,7 @@ jobs:
       - run: pip install pip-audit
       - name: API runtime packages (what the live app runs)
         run: pip-audit -r requirements-api.txt --progress-spinner off
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: "22"
       - name: Web app production packages
