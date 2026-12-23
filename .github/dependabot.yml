@@ -1,4 +1,5 @@
 # Weekly update pull requests; each one runs the full CI and security checks before it can merge.
+# Ignored below: upgrades that were tried and failed CI, kept out until they are migrated on purpose.
 version: 2
 updates:
   - package-ecosystem: pip
@@ -13,9 +14,21 @@ updates:
     open-pull-requests-limit: 5
     groups:
       web: { patterns: ["*"], update-types: [minor, patch] }
+    ignore:
+      # Both failed the web build in December 2026: TypeScript 7 and TanStack Table 9 need code changes first.
+      - dependency-name: typescript
+        versions: [">=7"]
+      - dependency-name: "@tanstack/react-table"
+        versions: [">=9"]
   - package-ecosystem: github-actions
     directory: /
     schedule: { interval: monthly }
+    groups:
+      actions: { patterns: ["*"] }
   - package-ecosystem: docker
     directory: /
     schedule: { interval: monthly }
+    ignore:
+      # Python 3.15 failed the image build (December 2026); the runtime stays on 3.12 until it is moved deliberately.
+      - dependency-name: python
+        versions: [">=3.13"]

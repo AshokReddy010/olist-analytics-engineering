@@ -3,7 +3,7 @@
 # semantic layer) and produces the read-only serving database; `runtime` is a slim image with only the API, the
 # built app and that database.
 
-FROM node:22-slim AS web
+FROM node:26-slim AS web
 WORKDIR /web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci --no-audit --no-fund
