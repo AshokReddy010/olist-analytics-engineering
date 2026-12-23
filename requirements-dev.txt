@@ -6,7 +6,7 @@ scikit-learn>=1.5
 numpy>=1.26
 pytest==9.2.0
 httpx==0.29.0
-ruff==0.17.7
+ruff==0.17.8
 sqlfluff==4.6.1
 sqlfluff-templater-dbt==4.6.1
 pre-commit>=4.0
