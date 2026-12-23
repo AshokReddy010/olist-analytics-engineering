@@ -13,3 +13,4 @@ serving/
 __pycache__/
 reports/
 analysis/delivery_reviews/data/
+.coverage

@@ -57,8 +57,14 @@ jobs:
       - name: Build the serving database for the API
         run: python scripts/build_metric_store.py
 
-      - name: API tests (contract tests and checks against the real build)
-        run: python -m pytest -v
+      - name: API tests (contract tests and checks against the real build), with a 90% coverage floor
+        run: python -m pytest -v --cov --cov-config=.coveragerc --cov-report=term-missing --cov-fail-under=90
+
+      - name: Load test the API (no errors, p95 within budget)
+        run: |
+          OLIST_SERVING_DB=serving/olist_serving.duckdb nohup uvicorn api.main:app --port 8020 > /tmp/api.log 2>&1 &
+          for i in $(seq 1 60); do curl -fs localhost:8020/api/health >/dev/null && break; sleep 1; done
+          python scripts/load_test.py --base http://127.0.0.1:8020 --requests 1000 --concurrency 10 --max-p95-ms 1500
 
       - name: The web dashboard data matches the models
         run: |
