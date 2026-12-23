@@ -10,7 +10,7 @@ RUN npm ci --no-audit --no-fund
 COPY web/ ./
 RUN npm run build
 
-FROM python:3.12-slim AS build
+FROM python:3.15-slim AS build
 WORKDIR /app
 ENV PIP_NO_CACHE_DIR=1 DBT_SEND_ANONYMOUS_USAGE_STATS=False PYTHONDONTWRITEBYTECODE=1
 RUN apt-get update && apt-get install -y --no-install-recommends git && rm -rf /var/lib/apt/lists/*
@@ -21,7 +21,7 @@ RUN dbt deps \
  && ./scripts/replay_history.sh \
  && python scripts/build_metric_store.py
 
-FROM python:3.12-slim AS runtime
+FROM python:3.15-slim AS runtime
 WORKDIR /app
 ENV PIP_NO_CACHE_DIR=1 PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     OLIST_SERVING_DB=/app/serving/olist_serving.duckdb OLIST_STATIC_DIR=/app/web PORT=7860
