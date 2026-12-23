@@ -133,11 +133,12 @@ Every pull request and every merge to `main` runs all of this in GitHub Actions;
 |:--|:--|--:|
 | Data | dbt data tests (keys, relationships, ranges, SCD2 validity, reconciliations) and unit tests, on a full rebuild that replays the seller history | 112 + 4 |
 | Contracts | enforced dbt model contracts; the semantic layer validated against the warehouse | 3 models |
-| API | contract and integration tests against the real build: revenue and orders reconcile exactly to the semantic layer, split series add up to totals, filters narrow, sorts sort, every state, category and payment value works on every filtered endpoint | 38 |
+| API | contract and integration tests against the real build: revenue and orders reconcile exactly to the semantic layer, split series add up to totals, filters narrow, sorts sort, every state, category and payment value works on every filtered endpoint; CI fails below 90% line coverage of the API and reporting code (98% today) | 38 |
 | Types | the app's TypeScript types are regenerated from the API's OpenAPI spec and must match what is committed | 1 check |
 | App | ESLint, strict `tsc`, Vitest unit tests | 7 |
 | End to end | Playwright on desktop and phone: every page loads with data and no errors, axe finds no serious accessibility issues, and every control on every page is exercised (filters, search, sorting, paging, drawers, compare, map, scoring form, slider, exports) | 48 |
 | Image | the production image is built, started read-only as a non-root user, and checked over HTTP | 1 |
+| Load | [`load_test.py`](scripts/load_test.py): the app's request mix, half of it filtered by state, from concurrent clients; CI fails on any error or a p95 over budget. Locally on one worker: 169 requests/s and p95 208 ms at 20 clients, p95 29 ms for a single user | 1 |
 
 Before release the live site was also checked directly: 3,825 requests covering every filter value and 150 random
 combinations (no failures, median 0.40 s on the free instance), more than 3,000 deliberately malformed inputs (none

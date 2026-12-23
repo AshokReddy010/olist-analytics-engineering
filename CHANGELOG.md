@@ -3,6 +3,22 @@
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [3.2.0] - 2026-12-23
+
+### Added
+- A load test of the API (`scripts/load_test.py`) that CI runs on every change: the app's request mix from
+  concurrent clients, failing on any error or a p95 over budget.
+- A 90% line-coverage floor on the API and reporting code in CI (98% today).
+- Decision records for lead scoring, the forecast and source-data warnings (ADRs 0005 to 0007), and an index.
+- Dependency audits (pip-audit, npm audit), CodeQL and Dependabot; a security policy.
+- README: a walkthrough of the app and the headline findings first.
+
+### Changed
+- dbt-core 1.12.8, dbt-duckdb 1.11.1, numpy 2.2.6, ruff 0.17.8; web patch updates; Node 26 build image.
+
+### Fixed
+- The API and app reported version 3.0.0 after the 3.1.0 release; both now carry the release version.
+
 ## [3.1.0] - 2026-12-17
 
 ### Added
