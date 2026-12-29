@@ -81,11 +81,68 @@ jobs:
       - name: The dbt docs build
         run: dbt docs generate --static
 
+      - name: Keep main's dbt state for Slim CI (manifest and warehouse)
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dbt-state
+          path: |
+            target/manifest.json
+            olist.duckdb
+          retention-days: 30
+
       - uses: actions/upload-artifact@v4
         with:
           name: serving-database
           path: serving/olist_serving.duckdb
           retention-days: 14
+
+  slim:
+    name: Slim CI (changed dbt models and their dependants)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: pip install -r requirements.txt
+      - run: dbt deps
+      - name: Fetch main's dbt state (manifest and warehouse from the latest main build)
+        id: state
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          run_id=$(gh api "repos/${{ github.repository }}/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].id // empty')
+          if [ -z "$run_id" ] || ! gh run download "$run_id" --repo "${{ github.repository }}" -n dbt-state -D prod-state; then
+            echo "::notice::No dbt state from main yet; the full build job covers this change."
+            echo "found=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "found=true" >> "$GITHUB_OUTPUT"
+      - name: Build only what changed, reusing main's warehouse for everything else
+        if: steps.state.outputs.found == 'true'
+        run: |
+          # upload-artifact keeps paths relative to the repo root, so the manifest sits under target/
+          state_dir=$(dirname "$(find prod-state -name manifest.json | head -1)")
+          cp "$(find prod-state -name olist.duckdb | head -1)" olist.duckdb
+          dbt ls -q -s state:modified+ --state "$state_dir" --resource-type model --resource-type test > selected.txt
+          total=$(dbt ls -q --resource-type model --resource-type test | grep -c . || true)
+          picked=$(grep -c . selected.txt || true)
+          {
+            echo "### Slim CI"
+            echo
+            echo "$picked of $total models and tests selected: the ones this change touches, and everything downstream."
+            echo
+            sed 's/^/- /' selected.txt | head -60
+          } >> "$GITHUB_STEP_SUMMARY"
+          if [ "$picked" -gt 0 ]; then dbt build -s state:modified+ --state "$state_dir"; fi
 
   web:
     name: Web app (lint, types, unit tests, build)

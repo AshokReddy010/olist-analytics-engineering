@@ -3,6 +3,12 @@
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- Slim CI: pull requests also build only the dbt models they change and their dependants (`state:modified+`),
+  against main's manifest and a copy of main's warehouse, which every main build keeps for 30 days.
+
 ## [3.3.0] - 2026-12-29
 
 ### Added
