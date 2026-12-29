@@ -1,0 +1,98 @@
+version: 2
+
+models:
+  - name: rag_review_passages
+    description: >
+      The governed corpus for review search and retrieval-augmented assistants: one passage per review that has
+      text, with personal data redacted (links, email addresses, CPF and CNPJ tax ids, phone numbers and runs of six
+      or more digits) and the facts needed to cite and filter it. Only rows with is_retrievable are indexed.
+      Customer names typed into the text are not detected; see docs/review_search.md.
+    config:
+      contract:
+        enforced: true
+      meta:
+        owner: analytics engineering
+        contains_customer_text: true
+        personal_data: redacted
+    columns:
+      - name: passage_id
+        data_type: varchar
+        description: Primary key, the review id (a review is one passage).
+        constraints:
+          - type: not_null
+        data_tests: [unique, not_null]
+      - name: review_id
+        data_type: varchar
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('fct_reviews')
+                field: review_id
+      - name: order_id
+        data_type: varchar
+        description: The review's order (the first one, for the few reviews that cover several orders); the citation.
+        constraints:
+          - type: not_null
+      - name: order_count
+        data_type: bigint
+      - name: passage_text
+        data_type: varchar
+        description: Title and comment as the customer wrote them (Portuguese), with personal data replaced by labels such as [phone].
+        constraints:
+          - type: not_null
+      - name: redaction_count
+        data_type: bigint
+        description: How many pieces of personal data were replaced.
+        data_tests:
+          - dbt_utils.accepted_range:
+              arguments:
+                min_value: 0
+      - name: text_length
+        data_type: bigint
+      - name: content_hash
+        data_type: varchar
+        description: MD5 of the original text, to spot duplicates and changes without keeping a second copy.
+      - name: language
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['pt-BR']
+      - name: is_retrievable
+        data_type: boolean
+        description: False for passages that carry no meaning (under 4 characters, or no word at all, such as "*****"); they are kept but not indexed.
+        data_tests: [not_null]
+      - name: exclusion_reason
+        data_type: varchar
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['too_short', 'no_words']
+      - name: review_score
+        data_type: integer
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+      - name: is_negative
+        data_type: boolean
+      - name: review_created_date
+        data_type: date
+      - name: purchase_month
+        data_type: date
+      - name: customer_state
+        data_type: varchar
+      - name: category_name
+        data_type: varchar
+        description: The order's most common product category (English).
+      - name: is_delivered
+        data_type: boolean
+      - name: is_late
+        data_type: boolean
+      - name: source_model
+        data_type: varchar
+      - name: _built_at
+        data_type: timestamp
+      - name: _dbt_invocation_id
+        data_type: varchar

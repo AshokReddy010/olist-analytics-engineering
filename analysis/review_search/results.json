@@ -1,0 +1,725 @@
+{
+  "k": 10,
+  "passages": 41438,
+  "questions": 22,
+  "mean_base_rate": 0.1454301205013112,
+  "summary": {
+    "bm25": {
+      "precision_at_10": 0.7545454545454546,
+      "no_result_share": 0.0
+    },
+    "hybrid": {
+      "precision_at_10": 0.6636363636363636,
+      "no_result_share": 0.0
+    },
+    "lsa": {
+      "precision_at_10": 0.5181818181818182,
+      "no_result_share": 0.0
+    },
+    "keyword": {
+      "precision_at_10": 0.2818181818181818,
+      "no_result_share": 0.36363636363636365
+    }
+  },
+  "intents": [
+    {
+      "intent": "not_received",
+      "judge": "not is_delivered or is_late",
+      "base_rate": 0.1371687822771369,
+      "bm25": 0.6333333333333333,
+      "hybrid": 0.6666666666666666,
+      "lsa": 0.5666666666666667,
+      "keyword": 0.5
+    },
+    {
+      "intent": "late",
+      "judge": "is_late",
+      "base_rate": 0.09175153240986535,
+      "bm25": 0.4666666666666666,
+      "hybrid": 0.36666666666666664,
+      "lsa": 0.39999999999999997,
+      "keyword": 0.26666666666666666
+    },
+    {
+      "intent": "delighted",
+      "judge": "review_score = 5",
+      "base_rate": 0.5108113325932718,
+      "bm25": 0.8666666666666667,
+      "hybrid": 0.7999999999999999,
+      "lsa": 0.7666666666666666,
+      "keyword": 0.39999999999999997
+    },
+    {
+      "intent": "unhappy",
+      "judge": "review_score <= 2",
+      "base_rate": 0.2609199285679811,
+      "bm25": 0.8333333333333334,
+      "hybrid": 0.8666666666666667,
+      "lsa": 0.8333333333333334,
+      "keyword": 0.3666666666666667
+    },
+    {
+      "intent": "watches",
+      "judge": "category_name = 'watches_gifts'",
+      "base_rate": 0.06103093778657271,
+      "bm25": 0.9,
+      "hybrid": 0.8500000000000001,
+      "lsa": 0.9,
+      "keyword": 0.5
+    },
+    {
+      "intent": "perfume",
+      "judge": "category_name = 'perfumery'",
+      "base_rate": 0.03021381340798301,
+      "bm25": 0.9,
+      "hybrid": 0.55,
+      "lsa": 0.05,
+      "keyword": 0.1
+    },
+    {
+      "intent": "bedding",
+      "judge": "category_name = 'bed_bath_table'",
+      "base_rate": 0.10232154061489454,
+      "bm25": 1.0,
+      "hybrid": 0.95,
+      "lsa": 0.4,
+      "keyword": 0.0
+    },
+    {
+      "intent": "toys",
+      "judge": "category_name = 'toys'",
+      "base_rate": 0.034630049712823976,
+      "bm25": 0.9,
+      "hybrid": 0.5,
+      "lsa": 0.35,
+      "keyword": 0.05
+    },
+    {
+      "intent": "furniture",
+      "judge": "category_name in ('furniture_decor', 'office_furniture', 'furniture_living_room')",
+      "base_rate": 0.08002316714127129,
+      "bm25": 0.4,
+      "hybrid": 0.4,
+      "lsa": 0.15000000000000002,
+      "keyword": 0.15
+    }
+  ],
+  "rows": [
+    {
+      "intent": "not_received",
+      "query": "ainda n\u00e3o recebi meu pedido",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 0.8
+    },
+    {
+      "intent": "not_received",
+      "query": "ainda n\u00e3o recebi meu pedido",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.6
+    },
+    {
+      "intent": "not_received",
+      "query": "ainda n\u00e3o recebi meu pedido",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.6
+    },
+    {
+      "intent": "not_received",
+      "query": "ainda n\u00e3o recebi meu pedido",
+      "method": "keyword",
+      "found": 7,
+      "precision_at_10": 0.7
+    },
+    {
+      "intent": "not_received",
+      "query": "o produto n\u00e3o chegou",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 0.6
+    },
+    {
+      "intent": "not_received",
+      "query": "o produto n\u00e3o chegou",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "not_received",
+      "query": "o produto n\u00e3o chegou",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "not_received",
+      "query": "o produto n\u00e3o chegou",
+      "method": "keyword",
+      "found": 10,
+      "precision_at_10": 0.8
+    },
+    {
+      "intent": "not_received",
+      "query": "comprei e nunca entregaram",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 0.5
+    },
+    {
+      "intent": "not_received",
+      "query": "comprei e nunca entregaram",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.5
+    },
+    {
+      "intent": "not_received",
+      "query": "comprei e nunca entregaram",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.2
+    },
+    {
+      "intent": "not_received",
+      "query": "comprei e nunca entregaram",
+      "method": "keyword",
+      "found": 0,
+      "precision_at_10": 0.0
+    },
+    {
+      "intent": "late",
+      "query": "entrega atrasada",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 0.7
+    },
+    {
+      "intent": "late",
+      "query": "entrega atrasada",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.7
+    },
+    {
+      "intent": "late",
+      "query": "entrega atrasada",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.8
+    },
+    {
+      "intent": "late",
+      "query": "entrega atrasada",
+      "method": "keyword",
+      "found": 10,
+      "precision_at_10": 0.8
+    },
+    {
+      "intent": "late",
+      "query": "demorou demais para chegar",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 0.4
+    },
+    {
+      "intent": "late",
+      "query": "demorou demais para chegar",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.3
+    },
+    {
+      "intent": "late",
+      "query": "demorou demais para chegar",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.3
+    },
+    {
+      "intent": "late",
+      "query": "demorou demais para chegar",
+      "method": "keyword",
+      "found": 2,
+      "precision_at_10": 0.0
+    },
+    {
+      "intent": "late",
+      "query": "chegou depois do prazo",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 0.3
+    },
+    {
+      "intent": "late",
+      "query": "chegou depois do prazo",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.1
+    },
+    {
+      "intent": "late",
+      "query": "chegou depois do prazo",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.1
+    },
+    {
+      "intent": "late",
+      "query": "chegou depois do prazo",
+      "method": "keyword",
+      "found": 3,
+      "precision_at_10": 0.0
+    },
+    {
+      "intent": "delighted",
+      "query": "produto excelente, recomendo",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 1.0
+    },
+    {
+      "intent": "delighted",
+      "query": "produto excelente, recomendo",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.8
+    },
+    {
+      "intent": "delighted",
+      "query": "produto excelente, recomendo",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.8
+    },
+    {
+      "intent": "delighted",
+      "query": "produto excelente, recomendo",
+      "method": "keyword",
+      "found": 3,
+      "precision_at_10": 0.3
+    },
+    {
+      "intent": "delighted",
+      "query": "adorei, \u00f3tima qualidade",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "delighted",
+      "query": "adorei, \u00f3tima qualidade",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "delighted",
+      "query": "adorei, \u00f3tima qualidade",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "delighted",
+      "query": "adorei, \u00f3tima qualidade",
+      "method": "keyword",
+      "found": 0,
+      "precision_at_10": 0.0
+    },
+    {
+      "intent": "delighted",
+      "query": "superou minhas expectativas",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 0.7
+    },
+    {
+      "intent": "delighted",
+      "query": "superou minhas expectativas",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.7
+    },
+    {
+      "intent": "delighted",
+      "query": "superou minhas expectativas",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.6
+    },
+    {
+      "intent": "delighted",
+      "query": "superou minhas expectativas",
+      "method": "keyword",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "unhappy",
+      "query": "p\u00e9ssimo, n\u00e3o recomendo",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 1.0
+    },
+    {
+      "intent": "unhappy",
+      "query": "p\u00e9ssimo, n\u00e3o recomendo",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 1.0
+    },
+    {
+      "intent": "unhappy",
+      "query": "p\u00e9ssimo, n\u00e3o recomendo",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "unhappy",
+      "query": "p\u00e9ssimo, n\u00e3o recomendo",
+      "method": "keyword",
+      "found": 2,
+      "precision_at_10": 0.2
+    },
+    {
+      "intent": "unhappy",
+      "query": "produto com defeito",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 0.8
+    },
+    {
+      "intent": "unhappy",
+      "query": "produto com defeito",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "unhappy",
+      "query": "produto com defeito",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "unhappy",
+      "query": "produto com defeito",
+      "method": "keyword",
+      "found": 10,
+      "precision_at_10": 0.8
+    },
+    {
+      "intent": "unhappy",
+      "query": "veio diferente do anunciado",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 0.7
+    },
+    {
+      "intent": "unhappy",
+      "query": "veio diferente do anunciado",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.7
+    },
+    {
+      "intent": "unhappy",
+      "query": "veio diferente do anunciado",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.7
+    },
+    {
+      "intent": "unhappy",
+      "query": "veio diferente do anunciado",
+      "method": "keyword",
+      "found": 2,
+      "precision_at_10": 0.1
+    },
+    {
+      "intent": "watches",
+      "query": "rel\u00f3gio",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "watches",
+      "query": "rel\u00f3gio",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.8
+    },
+    {
+      "intent": "watches",
+      "query": "rel\u00f3gio",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "watches",
+      "query": "rel\u00f3gio",
+      "method": "keyword",
+      "found": 10,
+      "precision_at_10": 1.0
+    },
+    {
+      "intent": "watches",
+      "query": "o rel\u00f3gio parou de funcionar",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "watches",
+      "query": "o rel\u00f3gio parou de funcionar",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "watches",
+      "query": "o rel\u00f3gio parou de funcionar",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "watches",
+      "query": "o rel\u00f3gio parou de funcionar",
+      "method": "keyword",
+      "found": 0,
+      "precision_at_10": 0.0
+    },
+    {
+      "intent": "perfume",
+      "query": "perfume original",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "perfume",
+      "query": "perfume original",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.3
+    },
+    {
+      "intent": "perfume",
+      "query": "perfume original",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.0
+    },
+    {
+      "intent": "perfume",
+      "query": "perfume original",
+      "method": "keyword",
+      "found": 3,
+      "precision_at_10": 0.2
+    },
+    {
+      "intent": "perfume",
+      "query": "o cheiro do perfume",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "perfume",
+      "query": "o cheiro do perfume",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.8
+    },
+    {
+      "intent": "perfume",
+      "query": "o cheiro do perfume",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.1
+    },
+    {
+      "intent": "perfume",
+      "query": "o cheiro do perfume",
+      "method": "keyword",
+      "found": 0,
+      "precision_at_10": 0.0
+    },
+    {
+      "intent": "bedding",
+      "query": "len\u00e7ol e jogo de cama",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 1.0
+    },
+    {
+      "intent": "bedding",
+      "query": "len\u00e7ol e jogo de cama",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 1.0
+    },
+    {
+      "intent": "bedding",
+      "query": "len\u00e7ol e jogo de cama",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.4
+    },
+    {
+      "intent": "bedding",
+      "query": "len\u00e7ol e jogo de cama",
+      "method": "keyword",
+      "found": 0,
+      "precision_at_10": 0.0
+    },
+    {
+      "intent": "bedding",
+      "query": "toalhas de banho macias",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 1.0
+    },
+    {
+      "intent": "bedding",
+      "query": "toalhas de banho macias",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "bedding",
+      "query": "toalhas de banho macias",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.4
+    },
+    {
+      "intent": "bedding",
+      "query": "toalhas de banho macias",
+      "method": "keyword",
+      "found": 0,
+      "precision_at_10": 0.0
+    },
+    {
+      "intent": "toys",
+      "query": "brinquedo para meu filho",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "toys",
+      "query": "brinquedo para meu filho",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.4
+    },
+    {
+      "intent": "toys",
+      "query": "brinquedo para meu filho",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.4
+    },
+    {
+      "intent": "toys",
+      "query": "brinquedo para meu filho",
+      "method": "keyword",
+      "found": 0,
+      "precision_at_10": 0.0
+    },
+    {
+      "intent": "toys",
+      "query": "minha filha adorou o brinquedo",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 0.9
+    },
+    {
+      "intent": "toys",
+      "query": "minha filha adorou o brinquedo",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.6
+    },
+    {
+      "intent": "toys",
+      "query": "minha filha adorou o brinquedo",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.3
+    },
+    {
+      "intent": "toys",
+      "query": "minha filha adorou o brinquedo",
+      "method": "keyword",
+      "found": 1,
+      "precision_at_10": 0.1
+    },
+    {
+      "intent": "furniture",
+      "query": "cadeira veio quebrada",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 0.4
+    },
+    {
+      "intent": "furniture",
+      "query": "cadeira veio quebrada",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.2
+    },
+    {
+      "intent": "furniture",
+      "query": "cadeira veio quebrada",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.1
+    },
+    {
+      "intent": "furniture",
+      "query": "cadeira veio quebrada",
+      "method": "keyword",
+      "found": 3,
+      "precision_at_10": 0.3
+    },
+    {
+      "intent": "furniture",
+      "query": "m\u00f3vel dif\u00edcil de montar",
+      "method": "bm25",
+      "found": 10,
+      "precision_at_10": 0.4
+    },
+    {
+      "intent": "furniture",
+      "query": "m\u00f3vel dif\u00edcil de montar",
+      "method": "hybrid",
+      "found": 10,
+      "precision_at_10": 0.6
+    },
+    {
+      "intent": "furniture",
+      "query": "m\u00f3vel dif\u00edcil de montar",
+      "method": "lsa",
+      "found": 10,
+      "precision_at_10": 0.2
+    },
+    {
+      "intent": "furniture",
+      "query": "m\u00f3vel dif\u00edcil de montar",
+      "method": "keyword",
+      "found": 0,
+      "precision_at_10": 0.0
+    }
+  ]
+}

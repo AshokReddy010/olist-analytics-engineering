@@ -1,0 +1,34 @@
+# Questions a marketplace analyst would ask of the reviews, each with a relevance rule written on the order's facts,
+# never on its text: a passage counts as relevant when its order or rating says so. The text-based search methods
+# cannot see these fields, so the rules are an independent check (weak labels: a late order's review may talk about
+# something else, which only lowers every method's score equally).
+#
+# judge: a SQL condition on review_passages; base rate = the share of all passages that meet it.
+intents:
+  - name: not_received
+    judge: "not is_delivered or is_late"
+    queries: ["ainda não recebi meu pedido", "o produto não chegou", "comprei e nunca entregaram"]
+  - name: late
+    judge: "is_late"
+    queries: ["entrega atrasada", "demorou demais para chegar", "chegou depois do prazo"]
+  - name: delighted
+    judge: "review_score = 5"
+    queries: ["produto excelente, recomendo", "adorei, ótima qualidade", "superou minhas expectativas"]
+  - name: unhappy
+    judge: "review_score <= 2"
+    queries: ["péssimo, não recomendo", "produto com defeito", "veio diferente do anunciado"]
+  - name: watches
+    judge: "category_name = 'watches_gifts'"
+    queries: ["relógio", "o relógio parou de funcionar"]
+  - name: perfume
+    judge: "category_name = 'perfumery'"
+    queries: ["perfume original", "o cheiro do perfume"]
+  - name: bedding
+    judge: "category_name = 'bed_bath_table'"
+    queries: ["lençol e jogo de cama", "toalhas de banho macias"]
+  - name: toys
+    judge: "category_name = 'toys'"
+    queries: ["brinquedo para meu filho", "minha filha adorou o brinquedo"]
+  - name: furniture
+    judge: "category_name in ('furniture_decor', 'office_furniture', 'furniture_living_room')"
+    queries: ["cadeira veio quebrada", "móvel difícil de montar"]

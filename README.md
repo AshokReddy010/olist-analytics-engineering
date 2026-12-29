@@ -23,12 +23,13 @@ dashboard and a Power BI report read the same marts.
 
 | | |
 |:--|:--|
-| Warehouse | dbt Core 1.12 on DuckDB: 31 models in staging, intermediate and mart layers, a star schema with a date dimension |
+| Warehouse | dbt Core 1.12 on DuckDB: 32 models in staging, intermediate and mart layers, a star schema with a date dimension |
 | History | A dbt snapshot and a type 2 slowly changing dimension; sales join the seller version valid on the order date |
-| Quality | 112 data tests, 4 unit tests, enforced model contracts, a custom reconciliation test, SQL, Python and TypeScript linting |
+| Quality | 121 data tests, 4 unit tests, enforced model contracts, a custom reconciliation test, SQL, Python and TypeScript linting |
 | Metrics | 13 business metrics in the dbt semantic layer (simple, ratio, cumulative and month-over-month) |
-| Serving | FastAPI with 40 typed endpoints in 13 routers and shared global filters, 38 API tests, a read-only DuckDB serving database |
-| App | React 19, strict TypeScript with types generated from the OpenAPI spec, TanStack Query and Table, ECharts; 48 Playwright end-to-end and axe accessibility tests |
+| Serving | FastAPI with 41 typed endpoints in 13 routers and shared global filters, 47 API tests, a read-only DuckDB serving database |
+| App | React 19, strict TypeScript with types generated from the OpenAPI spec, TanStack Query and Table, ECharts; 49 Playwright end-to-end and axe accessibility tests |
+| Search | Review search over a governed corpus: 41,438 customer comments with personal data redacted and tested, ranked by BM25 over stemmed Portuguese, each answer citing its orders; measured against the original search in CI |
 | Reporting | A monthly business review built from the marts by CI: an Excel model (live formulas, a month drop-down, native charts) and an eight-slide PowerPoint deck whose headlines are computed, published to a release |
 | Delivery | GitHub Actions: lint, build and test, end-to-end tests, Docker image, publish to GitHub Container Registry, deploy to Render on every merge |
 
@@ -42,6 +43,10 @@ dashboard and a Power BI report read the same marts.
   fixing the tracking comes before any channel budget decision.
 - **A call list that doubles the hit rate.** The lead-scoring model's top 10% of leads signed at 23.0%, 2.18 times the
   average (ROC AUC 0.69 on the 2,000 most recent leads), using only what is known on the day a lead arrives.
+- **Customers say what went wrong, and search can now find it.** Asked "o produto não chegou" (the product never
+  arrived), the top 50 reviews average 1.3 stars, and 81% of those with a delivery date arrived late. Ranked search
+  puts a relevant review in 75% of its first 10 results, against 28% for the original phrase search, which found
+  nothing for 8 of 22 test questions. [Review search](docs/review_search.md)
 - **The source data has real defects, reported rather than hidden.** 249 orders whose payments do not match their
   value, two untranslated categories and one lead that closed before it was first contacted.
 
@@ -62,7 +67,7 @@ flowchart LR
     sem --> store[build_metric_store.py]
     marts --> store
     store --> serving[(serving DuckDB<br/>read-only)]
-    serving --> api[FastAPI<br/>40 endpoints]
+    serving --> api[FastAPI<br/>41 endpoints]
     api --> ui[React app<br/>13 pages]
     ui --> render[Render<br/>live demo]
     marts --> web[Static dashboard]
@@ -131,12 +136,13 @@ Every pull request and every merge to `main` runs all of this in GitHub Actions;
 
 | Layer | What runs | Count |
 |:--|:--|--:|
-| Data | dbt data tests (keys, relationships, ranges, SCD2 validity, reconciliations) and unit tests, on a full rebuild that replays the seller history | 112 + 4 |
-| Contracts | enforced dbt model contracts; the semantic layer validated against the warehouse | 3 models |
-| API | contract and integration tests against the real build: revenue and orders reconcile exactly to the semantic layer, split series add up to totals, filters narrow, sorts sort, every state, category and payment value works on every filtered endpoint; CI fails below 90% line coverage of the API and reporting code (98% today) | 38 |
+| Data | dbt data tests (keys, relationships, ranges, SCD2 validity, reconciliations) and unit tests, on a full rebuild that replays the seller history | 121 + 4 |
+| Contracts | enforced dbt model contracts; the semantic layer validated against the warehouse | 4 models |
+| API | contract and integration tests against the real build: revenue and orders reconcile exactly to the semantic layer, split series add up to totals, filters narrow, sorts sort, every state, category and payment value works on every filtered endpoint; CI fails below 90% line coverage of the API and reporting code (98% today) | 47 |
+| Search | review search precision at 10 on 22 questions judged by the orders' facts must stay at or above 65%, 3× the base rate and above the original search; no indexed passage may contain personal data | 2 checks |
 | Types | the app's TypeScript types are regenerated from the API's OpenAPI spec and must match what is committed | 1 check |
 | App | ESLint, strict `tsc`, Vitest unit tests | 7 |
-| End to end | Playwright on desktop and phone: every page loads with data and no errors, axe finds no serious accessibility issues, and every control on every page is exercised (filters, search, sorting, paging, drawers, compare, map, scoring form, slider, exports) | 48 |
+| End to end | Playwright on desktop and phone: every page loads with data and no errors, axe finds no serious accessibility issues, and every control on every page is exercised (filters, search, sorting, paging, drawers, compare, map, scoring form, slider, exports, asking the reviews) | 49 |
 | Image | the production image is built, started read-only as a non-root user, and checked over HTTP | 1 |
 | Load | [`load_test.py`](scripts/load_test.py): the app's request mix, half of it filtered by state, from concurrent clients; CI fails on any error or a p95 over budget. Locally on one worker: 169 requests/s and p95 208 ms at 20 clients, p95 29 ms for a single user | 1 |
 
@@ -203,7 +209,7 @@ reviewed orders.
 
 ## Data quality checks that found something
 
-The project has 112 data tests. Three are set to warn rather than fail, because they describe real problems in the source data that are worth reporting, not hiding:
+The project has 121 data tests. Three are set to warn rather than fail, because they describe real problems in the source data that are worth reporting, not hiding:
 
 | Check | Result |
 |:--|:--|
@@ -248,8 +254,8 @@ snapshots the seller table after each batch, the way a nightly `dbt snapshot` wo
 
 | Kind | Count | Examples |
 |:--|--:|:--|
-| Data tests | 112 | keys, relationships, accepted values and ranges, SCD2 ranges with no overlaps or gaps |
-| Reconciliation (of the 112) | 4 | item prices reconcile to source; items plus freight reconcile to order value per month (custom generic test `reconciles_to`) |
+| Data tests | 121 | keys, relationships, accepted values and ranges, SCD2 ranges with no overlaps or gaps |
+| Reconciliation (of the 121) | 4 | item prices reconcile to source; items plus freight reconcile to order value per month (custom generic test `reconciles_to`) |
 | Unit tests | 4 | funnel flags, the repeat-customer rule, SCD2 validity, the incremental 3-day lookback |
 | Contracts | 3 models | `dim_customers`, `mart_funnel_by_origin`, `dim_date`: names and types enforced at build time |
 | API tests | 38 | status codes, response shapes, filtering, validation, caching headers, and checks against the real build |
@@ -283,7 +289,7 @@ Metrics live in `models/semantic/` and are validated against the warehouse by `m
 `scripts/build_metric_store.py` asks MetricFlow for every metric by month, quarter and year, with and without each
 breakdown, and stores the answers (10,035 values) and the SQL MetricFlow generates in `serving/olist_serving.duckdb`.
 
-The API has 40 endpoints in 13 routers (overview, sales, orders, customers, products, sellers, delivery, reviews,
+The API has 41 endpoints in 13 routers (overview, sales, orders, customers, products, sellers, delivery, reviews,
 funnel, forecast, metrics, quality, search). Every list endpoint takes the same global filters (`start`, `end`,
 `state`, `category`, `payment_type`); the full reference is at `/docs` and in the app's About page. A few examples:
 
@@ -345,7 +351,8 @@ Power BI in `exports/`).
 | `snapshots/`, `seeds/`, `macros/`, `tests/` | dbt snapshot, the simulated change feed, macros and a custom generic test, singular tests |
 | `api/` | FastAPI service: routers, shared filters, response schemas and the API tests |
 | `web/` | the React and TypeScript app, its unit tests and Playwright end-to-end tests |
-| `scripts/` | history replay, serving-database build, exports and lead scoring |
+| `scripts/` | history replay, serving-database build, the review search index, exports and lead scoring |
+| `analysis/` | the delivery and reviews study (R) and the review search evaluation |
 | `docs/` | design document, architecture decision records, runbook |
 | `dashboard/`, `site/` | Power BI file; the static dashboard and dbt docs published on GitHub Pages |
 | `.github/` | CI and deploy workflows, pull request and issue templates, code owners |

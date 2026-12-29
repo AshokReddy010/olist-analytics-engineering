@@ -3,6 +3,21 @@
 All notable changes to this project. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [3.3.0] - 2026-12-29
+
+### Added
+- Review search: `GET /api/reviews/ask` and an "Ask the reviews" panel on the Reviews page. Answers a question with
+  the most relevant customer comments, each citing its order, and summarises the top 50 (average score, share of
+  1 and 2 star reviews, share delivered late, top categories and states).
+- `rag_review_passages`, a governed corpus for retrieval: one passage per review, personal data (links, emails, tax
+  ids, phones, long numbers) redacted by one macro, an enforced contract, and a test that fails the build if any
+  remains. 41,438 retrievable passages.
+- A BM25 index and an LSA index built into the serving database, with a shared Portuguese tokenizer (Snowball
+  stemming, negations kept).
+- A search evaluation on 22 questions judged by the orders' facts: BM25 75% precision at 10, hybrid 66%, LSA 52%,
+  the original phrase search 28%. CI fails if the default falls below 65%, 3× the base rate or the original search.
+- Review search in the load test; 9 API tests and 1 end-to-end test; ADR 0008 and `docs/review_search.md`.
+
 ## [3.2.0] - 2026-12-23
 
 ### Added
