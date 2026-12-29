@@ -68,6 +68,9 @@ random passage meets it, is 15%. Full results, per intent and per question: [res
 | lsa | 52% | 3.6× | 0% |
 | keyword (the original search) | 28% | 1.9× | 36% |
 
+BM25 and the original search are exact and give the same figures on every build. The SVD behind LSA and hybrid
+uses floating point, so their figures move by about a point between machines (CI measured 66% and 51%).
+
 The fancier methods lost. LSA blurs product words into general sentiment: for "perfume original" it returns praise
 for anything (5% perfume against 90% for BM25). It does help on some complaints ("o produto não chegou": 90% against
 60%), and fusing it in still costs 9 points on average, so BM25 is the default and the others stay selectable.
