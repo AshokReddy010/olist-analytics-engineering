@@ -60,6 +60,11 @@ jobs:
       - name: API tests (contract tests and checks against the real build), with a 90% coverage floor
         run: python -m pytest -v --cov --cov-config=.coveragerc --cov-report=term-missing --cov-fail-under=90
 
+      - name: Review search quality (precision at 10 judged on the orders' facts, with floors)
+        run: |
+          python analysis/review_search/evaluate.py --check
+          cat analysis/review_search/results.md >> "$GITHUB_STEP_SUMMARY"
+
       - name: Load test the API (no errors, p95 within budget)
         run: |
           OLIST_SERVING_DB=serving/olist_serving.duckdb nohup uvicorn api.main:app --port 8020 > /tmp/api.log 2>&1 &

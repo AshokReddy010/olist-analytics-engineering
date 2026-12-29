@@ -6,9 +6,11 @@ from datetime import date
 from fastapi import APIRouter, Depends, Query
 from pydantic import BaseModel
 
+from .. import review_search
 from ..db import ServingDB
 from ..deps import get_db
 from ..filters import Filters, filters
+from ..text import terms
 
 router = APIRouter(prefix="/api/reviews", tags=["reviews"])
 
@@ -48,6 +50,85 @@ class ReviewPage(BaseModel):
     limit: int
     offset: int
     items: list[ReviewRow]
+
+
+class Passage(BaseModel):
+    rank: int
+    review_id: str
+    order_id: str
+    text: str
+    review_score: int
+    review_created_date: date | None
+    customer_state: str | None
+    category_name: str | None
+    is_late: bool | None
+    is_delivered: bool | None
+
+
+class Count(BaseModel):
+    name: str
+    passages: int
+
+
+class Evidence(BaseModel):
+    passages: int
+    avg_score: float | None
+    negative_share: float | None
+    late_share: float | None
+    top_categories: list[Count]
+    top_states: list[Count]
+
+
+class Answer(BaseModel):
+    question: str
+    method: str
+    terms: list[str]
+    passages: list[Passage]
+    evidence: Evidence
+
+
+SUMMARY_POOL = 50
+
+
+@router.get("/ask", response_model=Answer)
+def ask(q: str = Query(..., min_length=2, max_length=200,
+                       description="A question or a few words, in Portuguese, e.g. 'o produto não chegou'."),
+        method: str = Query(review_search.DEFAULT, pattern="^(bm25|hybrid|lsa|keyword)$",
+                            description="Ranking method; bm25 measured best (analysis/review_search/results.md)."),
+        negative_only: bool = False, state: str | None = Query(None, min_length=2, max_length=2),
+        limit: int = Query(10, ge=1, le=50), db: ServingDB = Depends(get_db)) -> Answer:
+    """The review passages that best answer a question, each citing its review and order, plus what the top 50 have
+    in common (score, late share, categories, states). Every word shown comes from the governed corpus
+    (rag_review_passages), with personal data already redacted."""
+    state = state.upper() if state else None
+    ids = review_search.rank(db, q, method, max(limit, SUMMARY_POOL), negative_only, state)
+    rows = {r["passage_id"]: r for r in db.rows(
+        "select * from review_passages where passage_id in (select unnest(?::varchar[]))", [ids])}
+    ordered = [rows[i] for i in ids if i in rows]
+    pool = ordered[:SUMMARY_POOL]
+
+    def share(key: str) -> float | None:
+        known = [p[key] for p in pool if p[key] is not None]
+        return sum(known) / len(known) if known else None
+
+    def top(key: str) -> list[Count]:
+        counts: dict[str, int] = {}
+        for p in pool:
+            if p[key]:
+                counts[p[key]] = counts.get(p[key], 0) + 1
+        return [Count(name=k, passages=v) for k, v in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))[:3]]
+
+    evidence = Evidence(passages=len(pool),
+                        avg_score=sum(p["review_score"] for p in pool) / len(pool) if pool else None,
+                        negative_share=share("is_negative"), late_share=share("is_late"),
+                        top_categories=top("category_name"), top_states=top("customer_state"))
+    return Answer(question=q, method=method, terms=terms(q) if method != "keyword" else [],
+                  passages=[Passage(rank=i + 1, text=p["passage_text"],
+                                    **{k: p[k] for k in ("review_id", "order_id", "review_score", "review_created_date",
+                                                         "customer_state", "category_name", "is_late",
+                                                         "is_delivered")})
+                            for i, p in enumerate(ordered[:limit])],
+                  evidence=evidence)
 
 
 @router.get("/summary", response_model=Summary)

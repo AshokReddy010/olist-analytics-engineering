@@ -17,7 +17,9 @@ class ServingDB:
         {"metric_values", "metric_definitions", "seller_history", "sellers", "funnel_by_origin", "build_info",
          "orders", "order_items", "customers", "seller_scorecard", "products", "reviews", "cohort_retention",
          "lead_funnel", "delivery_review_curve", "lead_model_weights", "lead_model_deciles", "lead_model_info",
-         "revenue_forecast", "forecast_info", "test_results", "catalog_models", "lineage_edges"})
+         "revenue_forecast", "forecast_info", "test_results", "catalog_models", "lineage_edges", "review_passages",
+         "review_postings", "review_terms", "review_doc_len", "review_vectors", "review_term_vectors",
+         "review_index_info"})
 
     def __init__(self, path: Path):
         if not Path(path).exists():

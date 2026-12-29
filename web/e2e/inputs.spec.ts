@@ -279,6 +279,37 @@ test("reviews: phrases, typed search with accents and symbols, score, late, pagi
   await ok(page);
 });
 
+test("reviews: ask a question, examples, 1-2 star filter, cited order opens", async ({ page }) => {
+  await open(page, "/reviews");
+  await page.locator("#ask-q").fill("o produto não chegou");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await settle(page);
+  const hits = page.getByRole("list", { name: "Matching reviews" }).getByRole("listitem");
+  await expect(hits).toHaveCount(8);
+  await expect(hits.first()).toContainText(/cheg/i);
+  for (const q of ["veio diferente do anunciado", "superou minhas expectativas"]) {
+    await page.getByRole("group", { name: "Example questions" }).getByRole("button", { name: new RegExp(`^${q}`) }).click();
+    await ok(page);
+  }
+  await page.getByLabel("1–2 stars only").check();
+  await ok(page);
+  for (const text of ["de e o", "'x", "😀😀", "a".repeat(200)]) {
+    await page.locator("#ask-q").fill(text);
+    await page.getByRole("button", { name: "Ask", exact: true }).click();
+    await ok(page);
+  }
+  for (const text of ["'", "😀", " "]) {
+    await page.locator("#ask-q").fill(text);
+    await expect(page.getByRole("button", { name: "Ask", exact: true })).toBeDisabled();
+  }
+  await page.getByRole("group", { name: "Example questions" }).getByRole("button", { name: /^o produto não chegou/ }).click();
+  await settle(page);
+  await hits.first().getByRole("button", { name: /^Open order/ }).click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await ok(page);
+});
+
 test("acquisition: every channel and day, other page, segments", async ({ page }) => {
   await open(page, "/acquisition");
   await expect(page.getByText(/^Decile \d+$/)).toBeVisible();

@@ -223,7 +223,8 @@ def data_quality(con: duckdb.DuckDBPyConnection) -> dict:
 
 
 def build_all(con: duckdb.DuckDBPyConnection) -> dict:
+    import review_index
     summary = {}
-    for step in (copy_facts, delivery_review_curve, lead_model, revenue_forecast, data_quality):
+    for step in (copy_facts, delivery_review_curve, lead_model, revenue_forecast, data_quality, review_index.build):
         summary.update(step(con))
     return summary

@@ -3,9 +3,9 @@
     python scripts/load_test.py --base http://127.0.0.1:8000 --requests 2000 --concurrency 20
 
 Sends a weighted mix of the requests the app makes (overview figures and trend, sales over time and by breakdown,
-the order list and one order, the seller scorecard and one seller, reviews, the metric store and the delivery
-what-if) from N concurrent clients, half of them with a state filter, picking real order and seller ids from the
-API itself. Reports p50, p95 and p99 latency per endpoint and overall, throughput, and any non-200 responses.
+the order list and one order, the seller scorecard and one seller, reviews and review search, the metric store and
+the delivery what-if) from N concurrent clients, half of them with a state filter, picking real order and seller ids
+from the API itself. Reports p50, p95 and p99 latency per endpoint and overall, throughput, and any non-200 responses.
 Exits non-zero if any request failed or the overall p95 is above --max-p95-ms, so it can gate CI.
 """
 
@@ -42,6 +42,10 @@ async def discover(client: httpx.AsyncClient) -> tuple[list[str], list[str]]:
     return order_ids, seller_ids
 
 
+QUESTIONS = ["o%20produto%20n%C3%A3o%20chegou", "entrega%20atrasada", "produto%20com%20defeito",
+             "veio%20diferente%20do%20anunciado", "rel%C3%B3gio", "superou%20minhas%20expectativas"]
+
+
 def plan(orders: list[str], sellers: list[str], n: int, seed: int) -> list[tuple[str, str]]:
     """(label, path) pairs: a fixed, seeded mix so runs are comparable."""
     rng = random.Random(seed)
@@ -59,6 +63,7 @@ def plan(orders: list[str], sellers: list[str], n: int, seed: int) -> list[tuple
         ("scorecard", lambda: f"/api/sellers/scorecard?{f()}", 1),
         ("one seller", lambda: f"/api/sellers/{rng.choice(sellers)}", 1),
         ("reviews", lambda: f"/api/reviews/summary?{f()}", 1),
+        ("ask reviews", lambda: f"/api/reviews/ask?q={rng.choice(QUESTIONS)}&{f()}", 1),
         ("metric values", lambda: "/api/metrics/revenue/values", 1),
         ("what-if", lambda: f"/api/whatif/delivery?shift_days={rng.randint(-5, 5)}", 1),
     ]

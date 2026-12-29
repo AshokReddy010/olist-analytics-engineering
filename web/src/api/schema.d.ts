@@ -503,6 +503,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/reviews/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ask
+         * @description The review passages that best answer a question, each citing its review and order, plus what the top 50 have
+         *     in common (score, late share, categories, states). Every word shown comes from the governed corpus
+         *     (rag_review_passages), with personal data already redacted.
+         */
+        get: operations["ask_api_reviews_ask_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/reviews/summary": {
         parameters: {
             query?: never;
@@ -712,6 +734,18 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** Answer */
+        Answer: {
+            evidence: components["schemas"]["Evidence"];
+            /** Method */
+            method: string;
+            /** Passages */
+            passages: components["schemas"]["Passage"][];
+            /** Question */
+            question: string;
+            /** Terms */
+            terms: string[];
+        };
         /** Breakdown */
         Breakdown: {
             /** Aov */
@@ -810,6 +844,13 @@ export interface components {
                 [key: string]: unknown;
             }[];
         };
+        /** Count */
+        Count: {
+            /** Name */
+            name: string;
+            /** Passages */
+            passages: number;
+        };
         /** CustomerDetail */
         CustomerDetail: {
             /** Customer */
@@ -820,6 +861,21 @@ export interface components {
             orders: {
                 [key: string]: unknown;
             }[];
+        };
+        /** Evidence */
+        Evidence: {
+            /** Avg Score */
+            avg_score: number | null;
+            /** Late Share */
+            late_share: number | null;
+            /** Negative Share */
+            negative_share: number | null;
+            /** Passages */
+            passages: number;
+            /** Top Categories */
+            top_categories: components["schemas"]["Count"][];
+            /** Top States */
+            top_states: components["schemas"]["Count"][];
         };
         /** Forecast */
         Forecast: {
@@ -1164,6 +1220,29 @@ export interface components {
             offset: number;
             /** Total */
             total: number;
+        };
+        /** Passage */
+        Passage: {
+            /** Category Name */
+            category_name: string | null;
+            /** Customer State */
+            customer_state: string | null;
+            /** Is Delivered */
+            is_delivered: boolean | null;
+            /** Is Late */
+            is_late: boolean | null;
+            /** Order Id */
+            order_id: string;
+            /** Rank */
+            rank: number;
+            /** Review Created Date */
+            review_created_date: string | null;
+            /** Review Id */
+            review_id: string;
+            /** Review Score */
+            review_score: number;
+            /** Text */
+            text: string;
         };
         /** Point */
         Point: {
@@ -2430,6 +2509,43 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReviewPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_api_reviews_ask_get: {
+        parameters: {
+            query: {
+                /** @description A question or a few words, in Portuguese, e.g. 'o produto não chegou'. */
+                q: string;
+                /** @description Ranking method; bm25 measured best (analysis/review_search/results.md). */
+                method?: string;
+                negative_only?: boolean;
+                state?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Answer"];
                 };
             };
             /** @description Validation Error */

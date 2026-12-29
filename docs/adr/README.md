@@ -9,3 +9,4 @@
 | [0005](0005-lead-scoring-time-split-served-as-weights.md) | Lead scoring: logistic regression, split by time, served as weights | Accepted |
 | [0006](0006-damped-holt-forecast-with-a-back-test.md) | Damped Holt forecast with a published back-test | Accepted |
 | [0007](0007-report-source-defects-as-warnings.md) | Source-data defects as warnings, not failures | Accepted |
+| [0008](0008-review-search-bm25-over-a-governed-corpus.md) | Review search with BM25 over a governed corpus, chosen by evaluation | Accepted |

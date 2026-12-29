@@ -85,6 +85,14 @@ or a query over the marts copied into the serving database; models (lead scoring
 curve) are fitted at build time, so the API only reads. Integration tests reconcile the app's revenue and orders with
 the semantic layer, and Playwright checks every page and the main flows, including accessibility.
 
+### 3.7 Review search (v3.3)
+Customer comments are the one source that says why a review is bad, so they get a governed path to retrieval: one
+dbt model (`rag_review_passages`) is the only text that may be indexed, with personal data redacted by a single macro
+and a test that fails the build if any remains. The build turns it into a BM25 index and an LSA index stored as plain
+tables in the serving database, so the API still only reads one file. Four ranking methods were measured on
+questions judged by the orders' facts, and the best (BM25) is the default; CI holds it to a floor (ADR 0008,
+[review_search.md](review_search.md)).
+
 ## 4. Risks and limits
 
 - The serving database is a point-in-time copy; it is only as fresh as the last build. Here the source is static, so
@@ -92,9 +100,12 @@ the semantic layer, and Playwright checks every page and the main flows, includi
 - DuckDB is single-writer. That fits a batch pipeline and a read-only API; a multi-writer workload would move the
   warehouse to a server database (the dbt models would not change, only the adapter).
 - The seller history is simulated; conclusions are never drawn from it.
+- Review search redacts numbers, links, emails, tax ids and phones but not people's names typed into comments.
 
 ## 5. Future work
 
 - Slim CI: build only the models a pull request changed (`state:modified+`) against the main branch's manifest.
 - Power BI over the semantic layer instead of its own DAX measures, so the report uses the same definitions.
 - Source freshness checks and alerting once the source updates on a schedule.
+- Name redaction for review text, and a multilingual embedding model compared on the same search questions once it
+  can be hosted.

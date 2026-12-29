@@ -248,8 +248,10 @@ def test_every_filter_value_works_on_every_filtered_endpoint(c):
                + [{"payment_type": p} for p in ("credit_card", "boleto", "voucher", "debit_card")]
                + [{"state": "SP", "category": "bed_bath_table", "payment_type": "boleto", "start": "2018-01-01"}])
     assert len(paths) >= 15 and len(states) == 27
+    required = {p: {x["name"]: "entrega atrasada" for x in spec["paths"][p]["get"]["parameters"]
+                    if x.get("required") and x["in"] == "query"} for p in paths}   # review search needs a question
     failures = [(p, f, r.status_code) for f in filters for p in paths
-                if (r := c.get(p, params=f)).status_code != 200]
+                if (r := c.get(p, params={**required[p], **f})).status_code != 200]
     assert failures == []
 
 
