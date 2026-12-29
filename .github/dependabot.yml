@@ -6,6 +6,8 @@ updates:
     directory: /
     schedule: { interval: weekly, day: monday }
     open-pull-requests-limit: 5
+    # Raise a version range only when a release falls outside it, not to chase the latest floor.
+    versioning-strategy: increase-if-necessary
     groups:
       python: { patterns: ["*"], update-types: [minor, patch] }
   - package-ecosystem: npm
@@ -15,9 +17,9 @@ updates:
     groups:
       web: { patterns: ["*"], update-types: [minor, patch] }
     ignore:
-      # Both failed the web build in December 2026: TypeScript 7 and TanStack Table 9 need code changes first.
+      # These failed the web build in December 2026: TypeScript 6 and 7 and TanStack Table 9 need code changes first.
       - dependency-name: typescript
-        versions: [">=7"]
+        versions: [">=6"]
       - dependency-name: "@tanstack/react-table"
         versions: [">=9"]
   - package-ecosystem: github-actions
