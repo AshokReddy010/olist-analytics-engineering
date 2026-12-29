@@ -32,7 +32,7 @@ jobs:
     name: Rerun the R study and check its figures
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
@@ -70,7 +70,7 @@ jobs:
       - name: The findings match the committed write-up
         run: python analysis/delivery_reviews/check_results.py --baseline "$RUNNER_TEMP/committed.json"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: delivery-study
