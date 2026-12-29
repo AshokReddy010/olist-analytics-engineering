@@ -1,3 +1,4 @@
+-- Slim CI check: a comment-only change.
 -- One row per seller with at least one order: performance against the marketplace standards in dbt_project.yml
 -- (var seller_standards). A seller is rated only with enough orders; otherwise the status is 'not rated'.
 {% set std = var('seller_standards') %}
