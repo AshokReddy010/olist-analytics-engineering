@@ -143,6 +143,7 @@ Every pull request and every merge to `main` runs all of this in GitHub Actions;
 | Types | the app's TypeScript types are regenerated from the API's OpenAPI spec and must match what is committed | 1 check |
 | App | ESLint, strict `tsc`, Vitest unit tests | 7 |
 | End to end | Playwright on desktop and phone: every page loads with data and no errors, axe finds no serious accessibility issues, and every control on every page is exercised (filters, search, sorting, paging, drawers, compare, map, scoring form, slider, exports, asking the reviews) | 49 |
+| Slim CI | on pull requests, a separate job builds only the dbt models a change touches and everything downstream (`state:modified+`), against main's manifest and a copy of main's warehouse; the full rebuild still runs | 1 job |
 | Image | the production image is built, started read-only as a non-root user, and checked over HTTP | 1 |
 | Load | [`load_test.py`](scripts/load_test.py): the app's request mix, half of it filtered by state, from concurrent clients; CI fails on any error or a p95 over budget. Locally on one worker: 169 requests/s and p95 208 ms at 20 clients, p95 29 ms for a single user | 1 |
 

@@ -104,7 +104,6 @@ questions judged by the orders' facts, and the best (BM25) is the default; CI ho
 
 ## 5. Future work
 
-- Slim CI: build only the models a pull request changed (`state:modified+`) against the main branch's manifest.
 - Power BI over the semantic layer instead of its own DAX measures, so the report uses the same definitions.
 - Source freshness checks and alerting once the source updates on a schedule.
 - Name redaction for review text, and a multilingual embedding model compared on the same search questions once it
